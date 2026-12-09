@@ -52,7 +52,7 @@
       goal: 12,
       timeLimit: 65,
       spawnMode: "single",
-      spawnInterval: 1.85,
+      spawnInterval: 1.7,
       targetSpeed: 60,
       lanes: [0, 4, 1, 3, 2, 4, 0, 2, 3, 1],
       colorPattern: [
@@ -69,8 +69,8 @@
       goal: 14,
       timeLimit: 70,
       spawnMode: "staggered_pair",
-      spawnInterval: 2.75,
-      pairStaggerY: 58,
+      spawnInterval: 3.05,
+      pairStaggerY: 64,
       targetSpeed: 54,
       lanePairs: [
         [0, 3],
@@ -88,16 +88,16 @@
       name: "Wave Break",
       description: "Short bursts of targets with a breather between each incoming wave.",
       goal: 15,
-      timeLimit: 75,
+      timeLimit: 70,
       spawnMode: "waves",
       targetSpeed: 58,
       lanes: [1, 3, 0, 4, 2],
       colorPattern: ["red", "red", "blue", "yellow", "blue", "yellow", "red", "yellow", "blue"],
       waves: [
-        { bursts: 4, interval: 1.35, speed: 56, mode: "single", breakAfter: 3.0 },
-        { bursts: 5, interval: 1.25, speed: 58, mode: "single", breakAfter: 3.0 },
-        { bursts: 6, interval: 1.2, speed: 60, mode: "single", breakAfter: 2.8 },
-        { bursts: 5, interval: 1.2, speed: 60, mode: "single", breakAfter: 2.6 }
+        { bursts: 4, interval: 1.3, speed: 56, mode: "single", breakAfter: 2.6 },
+        { bursts: 5, interval: 1.2, speed: 58, mode: "single", breakAfter: 2.6 },
+        { bursts: 6, interval: 1.15, speed: 60, mode: "single", breakAfter: 2.5 },
+        { bursts: 5, interval: 1.15, speed: 60, mode: "single", breakAfter: 2.4 }
       ],
       blockers: [],
       tutorialHints: []
@@ -109,7 +109,7 @@
       goal: 16,
       timeLimit: 80,
       spawnMode: "single",
-      spawnInterval: 1.85,
+      spawnInterval: 1.75,
       targetSpeed: 58,
       lanes: [0, 4, 2, 1, 3, 2],
       colorPattern: ["blue", "red", "yellow", "red", "yellow", "blue", "yellow", "blue", "red"],
@@ -121,7 +121,7 @@
           height: 18,
           minX: 150,
           maxX: 650,
-          speed: 145,
+          speed: 155,
           direction: 1
         },
         {
@@ -131,7 +131,7 @@
           height: 18,
           minX: 150,
           maxX: 650,
-          speed: 145,
+          speed: 155,
           direction: -1
         }
       ],
@@ -142,7 +142,7 @@
       name: "Paint Rush",
       description: "Quicker mixed-color waves keep your fingers moving between all three paints.",
       goal: 18,
-      timeLimit: 85,
+      timeLimit: 75,
       spawnMode: "waves",
       targetSpeed: 62,
       lanes: [0, 3, 1, 4, 2, 0, 4, 2],
@@ -151,10 +151,10 @@
         "yellow", "red", "blue", "red", "yellow", "blue"
       ],
       waves: [
-        { bursts: 5, interval: 1.25, speed: 60, mode: "single", breakAfter: 2.6 },
-        { bursts: 6, interval: 1.15, speed: 63, mode: "single", breakAfter: 2.5 },
-        { bursts: 6, interval: 1.1, speed: 65, mode: "single", breakAfter: 2.4 },
-        { bursts: 6, interval: 1.1, speed: 66, mode: "single", breakAfter: 2.3 }
+        { bursts: 5, interval: 1.2, speed: 60, mode: "single", breakAfter: 2.4 },
+        { bursts: 6, interval: 1.1, speed: 63, mode: "single", breakAfter: 2.3 },
+        { bursts: 6, interval: 1.05, speed: 65, mode: "single", breakAfter: 2.2 },
+        { bursts: 6, interval: 1.05, speed: 66, mode: "single", breakAfter: 2.2 }
       ],
       blockers: [],
       tutorialHints: []
@@ -164,9 +164,9 @@
       name: "Final Splash",
       description: "Staggered pairs, mixed-color waves, and a moving wall build toward a fast finale.",
       goal: 20,
-      timeLimit: 90,
+      timeLimit: 85,
       spawnMode: "waves",
-      pairStaggerY: 58,
+      pairStaggerY: 62,
       targetSpeed: 58,
       lanes: [0, 3, 1, 4, 2],
       lanePairs: [
@@ -180,10 +180,10 @@
         "yellow", "red", "blue", "red", "yellow", "blue"
       ],
       waves: [
-        { bursts: 4, interval: 1.5, speed: 54, mode: "single", breakAfter: 2.8 },
-        { bursts: 3, interval: 2.45, speed: 56, mode: "staggered_pair", breakAfter: 2.8 },
-        { bursts: 5, interval: 1.2, speed: 60, mode: "single", breakAfter: 2.5 },
-        { bursts: 4, interval: 2.15, speed: 62, mode: "staggered_pair", breakAfter: 2.4 }
+        { bursts: 3, interval: 1.55, speed: 52, mode: "single", breakAfter: 2.6 },
+        { bursts: 3, interval: 2.55, speed: 56, mode: "staggered_pair", breakAfter: 2.6 },
+        { bursts: 5, interval: 1.15, speed: 60, mode: "single", breakAfter: 2.4 },
+        { bursts: 6, interval: 2.0, speed: 64, mode: "staggered_pair", breakAfter: 2.2 }
       ],
       blockers: [
         {
