@@ -82,6 +82,25 @@
       colorPattern: ["red", "blue", "yellow", "red", "blue", "yellow", "yellow", "blue"],
       blockers: [],
       tutorialHints: []
+    },
+    {
+      id: 5,
+      name: "Wave Break",
+      description: "Short bursts of targets with a breather between each incoming wave.",
+      goal: 15,
+      timeLimit: 75,
+      spawnMode: "waves",
+      targetSpeed: 58,
+      lanes: [1, 3, 0, 4, 2],
+      colorPattern: ["red", "red", "blue", "yellow", "blue", "yellow", "red", "yellow", "blue"],
+      waves: [
+        { bursts: 4, interval: 1.35, speed: 56, mode: "single", breakAfter: 3.0 },
+        { bursts: 5, interval: 1.25, speed: 58, mode: "single", breakAfter: 3.0 },
+        { bursts: 6, interval: 1.2, speed: 60, mode: "single", breakAfter: 2.8 },
+        { bursts: 5, interval: 1.2, speed: 60, mode: "single", breakAfter: 2.6 }
+      ],
+      blockers: [],
+      tutorialHints: []
     }
   ];
 
