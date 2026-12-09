@@ -16,7 +16,26 @@
     </header>
 
     <main id="game-root" class="game-root">
-      <section id="play-screen" class="play-screen" aria-label="Color Cannon playfield">
+      <section id="menu-screen" class="menu-screen" aria-label="Main Menu">
+        <div class="menu-hero">
+          <div class="menu-symbols" aria-hidden="true">
+            <span class="symbol-pill symbol-pill--red">● Red Circle</span>
+            <span class="symbol-pill symbol-pill--blue">■ Blue Square</span>
+            <span class="symbol-pill symbol-pill--yellow">▲ Yellow Triangle</span>
+          </div>
+          <h2 class="menu-heading">Ready to Aim?</h2>
+          <p class="menu-copy">
+            Slide your paint cannon, switch shapes to match descending targets, and clear all eight levels!
+          </p>
+          <div class="menu-actions">
+            <button id="menu-play-btn" type="button" class="btn btn-primary btn-lg">Play</button>
+            <button id="menu-levels-btn" type="button" class="btn btn-secondary btn-lg">Level Select</button>
+            <button id="menu-howto-btn" type="button" class="btn btn-secondary btn-lg">How to Play</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="play-screen" class="play-screen is-hidden" aria-label="Color Cannon playfield">
         <div class="hud-bar" aria-label="Game status">
           <div class="hud-item">
             <span class="hud-label">Level</span>
@@ -55,6 +74,7 @@
               <div class="overlay-actions">
                 <button id="overlay-next-btn" type="button" class="btn btn-primary is-hidden">Next Level</button>
                 <button id="overlay-retry-btn" type="button" class="btn btn-secondary">Retry</button>
+                <button id="overlay-menu-btn" type="button" class="btn btn-secondary">Back to Menu</button>
               </div>
             </div>
           </div>
@@ -69,6 +89,7 @@
               <div class="overlay-actions">
                 <button id="campaign-replay-btn" type="button" class="btn btn-primary">Play Level 1</button>
                 <button id="campaign-retry-btn" type="button" class="btn btn-secondary">Replay Final Splash</button>
+                <button id="campaign-menu-btn" type="button" class="btn btn-secondary">Back to Menu</button>
               </div>
             </div>
           </div>
@@ -89,7 +110,10 @@
               <span>3: Yellow Triangle</span>
             </button>
           </div>
-          <button id="hud-restart-btn" type="button" class="btn btn-secondary">Restart</button>
+          <div class="utility-actions">
+            <button id="hud-restart-btn" type="button" class="btn btn-secondary">Restart</button>
+            <button id="hud-menu-btn" type="button" class="btn btn-secondary">Back to Menu</button>
+          </div>
         </div>
       </section>
     </main>

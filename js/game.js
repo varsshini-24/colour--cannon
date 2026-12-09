@@ -44,6 +44,11 @@
 
   const canvas = document.getElementById("game-canvas");
   const ctx = canvas ? canvas.getContext("2d") : null;
+  const menuScreenEl = document.getElementById("menu-screen");
+  const playScreenEl = document.getElementById("play-screen");
+  const menuPlayBtn = document.getElementById("menu-play-btn");
+  const menuLevelsBtn = document.getElementById("menu-levels-btn");
+  const menuHowToBtn = document.getElementById("menu-howto-btn");
   const paintButtons = Array.from(document.querySelectorAll(".paint-btn"));
   const hudLevelNameEl = document.getElementById("hud-level-name");
   const hudScoreEl = document.getElementById("hud-score");
@@ -55,11 +60,14 @@
   const overlayMessageEl = document.getElementById("overlay-message");
   const overlayNextBtn = document.getElementById("overlay-next-btn");
   const overlayRetryBtn = document.getElementById("overlay-retry-btn");
+  const overlayMenuBtn = document.getElementById("overlay-menu-btn");
   const campaignOverlayEl = document.getElementById("campaign-overlay");
   const campaignMessageEl = document.getElementById("campaign-message");
   const campaignReplayBtn = document.getElementById("campaign-replay-btn");
   const campaignRetryBtn = document.getElementById("campaign-retry-btn");
+  const campaignMenuBtn = document.getElementById("campaign-menu-btn");
   const hudRestartBtn = document.getElementById("hud-restart-btn");
+  const hudMenuBtn = document.getElementById("hud-menu-btn");
 
   const input = {
     left: false,
@@ -86,7 +94,8 @@
       ];
 
   const state = {
-    mode: "playing",
+    screen: "menu",
+    mode: "menu",
     lastTimestamp: 0,
     elapsed: 0,
     currentLevelIndex: 0,
@@ -302,10 +311,28 @@
     return LEVELS[state.currentLevelIndex] || LEVELS[0];
   }
 
+  function showScreen(screenName) {
+    state.screen = screenName;
+    if (menuScreenEl) {
+      menuScreenEl.classList.toggle("is-hidden", screenName !== "menu");
+    }
+    if (playScreenEl) {
+      playScreenEl.classList.toggle("is-hidden", screenName !== "play");
+    }
+  }
+
+  function backToMenu() {
+    state.mode = "menu";
+    clearInputState();
+    hideOverlay();
+    showScreen("menu");
+  }
+
   function loadLevel(levelIndex) {
     const safeIndex = clamp(levelIndex, 0, LEVELS.length - 1);
     const level = LEVELS[safeIndex];
     state.currentLevelIndex = safeIndex;
+    showScreen("play");
     state.mode = "playing";
     state.elapsed = 0;
     state.score = 0;
@@ -863,11 +890,23 @@
         selectPaint(button.dataset.paint);
       });
     });
+    if (menuPlayBtn) {
+      menuPlayBtn.addEventListener("click", () => loadLevel(0));
+    }
+    if (menuLevelsBtn) {
+      menuLevelsBtn.addEventListener("click", () => showScreen("menu"));
+    }
+    if (menuHowToBtn) {
+      menuHowToBtn.addEventListener("click", () => showScreen("menu"));
+    }
     if (overlayNextBtn) {
       overlayNextBtn.addEventListener("click", goToNextLevel);
     }
     if (overlayRetryBtn) {
       overlayRetryBtn.addEventListener("click", restartAttempt);
+    }
+    if (overlayMenuBtn) {
+      overlayMenuBtn.addEventListener("click", backToMenu);
     }
     if (campaignReplayBtn) {
       campaignReplayBtn.addEventListener("click", () => loadLevel(0));
@@ -875,11 +914,17 @@
     if (campaignRetryBtn) {
       campaignRetryBtn.addEventListener("click", restartAttempt);
     }
+    if (campaignMenuBtn) {
+      campaignMenuBtn.addEventListener("click", backToMenu);
+    }
     if (hudRestartBtn) {
       hudRestartBtn.addEventListener("click", restartAttempt);
     }
+    if (hudMenuBtn) {
+      hudMenuBtn.addEventListener("click", backToMenu);
+    }
     selectPaint(state.selectedPaint);
-    loadLevel(0);
+    showScreen("menu");
     render();
     window.requestAnimationFrame(tick);
   }
