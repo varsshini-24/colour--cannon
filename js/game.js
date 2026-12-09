@@ -45,6 +45,7 @@
   const canvas = document.getElementById("game-canvas");
   const ctx = canvas ? canvas.getContext("2d") : null;
   const paintButtons = Array.from(document.querySelectorAll(".paint-btn"));
+  const hudLevelNameEl = document.getElementById("hud-level-name");
   const hudScoreEl = document.getElementById("hud-score");
   const hudProgressEl = document.getElementById("hud-progress");
   const hudLivesEl = document.getElementById("hud-lives");
@@ -60,10 +61,29 @@
     fire: false
   };
 
+  const LEVELS = Array.isArray(window.COLOR_CANNON_LEVELS) && window.COLOR_CANNON_LEVELS.length > 0
+    ? window.COLOR_CANNON_LEVELS
+    : [
+        {
+          id: 1,
+          name: "Training Bay",
+          goal: DEFAULT_GOAL,
+          timeLimit: null,
+          spawnMode: "single",
+          spawnInterval: 2.35,
+          targetSpeed: 48,
+          lanes: [0, 2, 4, 1, 3],
+          colorPattern: ["red", "blue", "yellow"],
+          blockers: [],
+          tutorialHints: []
+        }
+      ];
+
   const state = {
     mode: "playing",
     lastTimestamp: 0,
     elapsed: 0,
+    currentLevelIndex: 0,
     selectedPaint: "red",
     score: 0,
     lives: STARTING_LIVES,
@@ -73,7 +93,7 @@
     projectiles: [],
     targets: [],
     feedbackCues: [],
-    spawnTimer: 0.6,
+    spawnTimer: 0.7,
     spawnIndex: 0,
     cannon: {
       x: CANVAS_WIDTH / 2,
@@ -233,17 +253,25 @@
     }
   }
 
-  function restartAttempt() {
+  function getCurrentLevel() {
+    return LEVELS[state.currentLevelIndex] || LEVELS[0];
+  }
+
+  function loadLevel(levelIndex) {
+    const safeIndex = clamp(levelIndex, 0, LEVELS.length - 1);
+    const level = LEVELS[safeIndex];
+    state.currentLevelIndex = safeIndex;
     state.mode = "playing";
     state.elapsed = 0;
     state.score = 0;
     state.lives = STARTING_LIVES;
     state.cleared = 0;
+    state.goal = level.goal;
     state.fireCooldown = 0;
     state.projectiles = [];
     state.targets = [];
     state.feedbackCues = [];
-    state.spawnTimer = 0.6;
+    state.spawnTimer = 0.7;
     state.spawnIndex = 0;
     state.cannon.x = CANVAS_WIDTH / 2;
     clearInputState();
@@ -251,7 +279,15 @@
     updateHud();
   }
 
+  function restartAttempt() {
+    loadLevel(state.currentLevelIndex);
+  }
+
   function updateHud() {
+    const level = getCurrentLevel();
+    if (hudLevelNameEl) {
+      hudLevelNameEl.textContent = `${level.id}. ${level.name}`;
+    }
     if (hudScoreEl) {
       hudScoreEl.textContent = String(state.score);
     }
@@ -264,13 +300,16 @@
   }
 
   function updateTargets(dt) {
+    const level = getCurrentLevel();
     state.spawnTimer -= dt;
     if (state.spawnTimer <= 0) {
-      const lane = (state.spawnIndex * 2) % LANES.length;
-      const paintKey = PAINT_KEYS[state.spawnIndex % PAINT_KEYS.length];
-      spawnTarget(lane, paintKey, 58, 0);
+      const lanes = level.lanes && level.lanes.length ? level.lanes : [0, 1, 2, 3, 4];
+      const colors = level.colorPattern && level.colorPattern.length ? level.colorPattern : PAINT_KEYS;
+      const lane = lanes[state.spawnIndex % lanes.length];
+      const paintKey = colors[state.spawnIndex % colors.length];
+      spawnTarget(lane, paintKey, level.targetSpeed || 52, 0);
       state.spawnIndex += 1;
-      state.spawnTimer = 1.9;
+      state.spawnTimer = level.spawnInterval || 2.0;
     }
 
     for (let i = state.targets.length - 1; i >= 0; i -= 1) {
@@ -523,6 +562,33 @@
     }
   }
 
+  function drawTutorialCue(context) {
+    const level = getCurrentLevel();
+    if (!level.tutorialHints || level.tutorialHints.length === 0 || state.elapsed > 14) {
+      return;
+    }
+    const hintIndex = Math.min(
+      level.tutorialHints.length - 1,
+      Math.floor(state.elapsed / 4.5)
+    );
+    const hintText = level.tutorialHints[hintIndex];
+    context.save();
+    context.fillStyle = "rgba(15, 23, 42, 0.85)";
+    context.strokeStyle = "rgba(56, 189, 248, 0.45)";
+    context.lineWidth = 1.5;
+    context.beginPath();
+    context.roundRect(140, 14, 520, 34, 8);
+    context.fill();
+    context.stroke();
+
+    context.fillStyle = "#e2e8f0";
+    context.font = "600 14px system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(hintText, CANVAS_WIDTH / 2, 31);
+    context.restore();
+  }
+
   function render() {
     if (!ctx) {
       return;
@@ -532,6 +598,7 @@
     drawProjectiles(ctx);
     drawCannon(ctx);
     drawFeedbackCues(ctx);
+    drawTutorialCue(ctx);
   }
 
   function tick(timestamp) {
@@ -564,7 +631,7 @@
       hudRestartBtn.addEventListener("click", restartAttempt);
     }
     selectPaint(state.selectedPaint);
-    updateHud();
+    loadLevel(0);
     render();
     window.requestAnimationFrame(tick);
   }
