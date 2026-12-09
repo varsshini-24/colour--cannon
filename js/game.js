@@ -125,6 +125,9 @@
     targets: [],
     blockers: [],
     feedbackCues: [],
+    particles: [],
+    rings: [],
+    dangerPulse: 0,
     spawnTimer: 0.7,
     spawnIndex: 0,
     waveIndex: 0,
@@ -542,6 +545,9 @@
       hitFlash: 0
     }));
     state.feedbackCues = [];
+    state.particles = [];
+    state.rings = [];
+    state.dangerPulse = 0;
     state.spawnTimer = 0.7;
     state.spawnIndex = 0;
     state.waveIndex = 0;
@@ -692,7 +698,10 @@
       if (target.y + target.radius >= DANGER_LINE_Y) {
         state.targets.splice(i, 1);
         state.lives = Math.max(0, state.lives - 1);
-        addFeedbackCue("-1 Life", target.x, DANGER_LINE_Y - 14, "#f87171");
+        state.dangerPulse = 0.45;
+        spawnBurst(target.x, DANGER_LINE_Y, "#f87171", 10, 0.9);
+        spawnRing(target.x, DANGER_LINE_Y, "#ef4444", 10, 42);
+        addFeedbackCue("-1 Life", target.x, DANGER_LINE_Y - 14, "#fca5a5");
         updateHud();
         if (state.lives <= 0) {
           finishLevel(false, "All three lives were lost.");
@@ -741,12 +750,45 @@
       for (const blocker of state.blockers) {
         if (circleRectOverlap(projectile, blocker)) {
           state.projectiles.splice(pIndex, 1);
-          blocker.hitFlash = 0.2;
-          addFeedbackCue("Blocked!", projectile.x, blocker.y + blocker.height / 2 + 16, "#94a3b8");
+          blocker.hitFlash = 0.24;
+          spawnBurst(projectile.x, blocker.y + blocker.height / 2, "#94a3b8", 6, 0.7);
+          spawnRing(projectile.x, blocker.y + blocker.height / 2, "#cbd5e1", 6, 22);
+          addFeedbackCue("Blocked!", projectile.x, blocker.y + blocker.height / 2 + 16, "#cbd5e1");
           break;
         }
       }
     }
+  }
+
+  function spawnBurst(x, y, color, count, speedScale) {
+    const particleCount = count || 10;
+    const scale = speedScale || 1;
+    for (let i = 0; i < particleCount; i += 1) {
+      const angle = (Math.PI * 2 * i) / particleCount + (i % 2) * 0.2;
+      const speed = (75 + (i % 3) * 35) * scale;
+      state.particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        radius: 3 + (i % 3),
+        color,
+        ttl: 0.38,
+        maxTtl: 0.38
+      });
+    }
+  }
+
+  function spawnRing(x, y, color, startRadius, endRadius) {
+    state.rings.push({
+      x,
+      y,
+      color,
+      startRadius: startRadius || 8,
+      endRadius: endRadius || 34,
+      ttl: 0.3,
+      maxTtl: 0.3
+    });
   }
 
   function addFeedbackCue(text, x, y, color) {
@@ -776,18 +818,22 @@
         hitHandled = true;
 
         if (projectile.paintKey === target.paintKey) {
+          const matchColor = PAINTS[target.paintKey].fill;
           state.targets.splice(tIndex, 1);
           state.score += POINTS_PER_MATCH;
           state.cleared += 1;
-          addFeedbackCue(`+${POINTS_PER_MATCH}`, target.x, target.y, PAINTS[target.paintKey].fill);
+          spawnBurst(target.x, target.y, matchColor, 12, 1.1);
+          spawnRing(target.x, target.y, matchColor, 12, 42);
+          addFeedbackCue(`+${POINTS_PER_MATCH}`, target.x, target.y, matchColor);
           updateHud();
           if (state.cleared >= state.goal) {
             finishLevel(true);
             return;
           }
         } else {
-          target.wrongHitFlash = 0.28;
-          addFeedbackCue("Wrong Color!", target.x, target.y - 10, "#fca5a5");
+          target.wrongHitFlash = 0.32;
+          spawnRing(projectile.x, projectile.y, "#94a3b8", 8, 24);
+          addFeedbackCue("Wrong Color!", target.x, target.y - 12, "#fca5a5");
         }
         break;
       }
@@ -799,6 +845,25 @@
   }
 
   function updateFeedbackCues(dt) {
+    if (state.dangerPulse > 0) {
+      state.dangerPulse = Math.max(0, state.dangerPulse - dt);
+    }
+    for (let i = state.particles.length - 1; i >= 0; i -= 1) {
+      const particle = state.particles[i];
+      particle.x += particle.vx * dt;
+      particle.y += particle.vy * dt;
+      particle.ttl -= dt;
+      if (particle.ttl <= 0) {
+        state.particles.splice(i, 1);
+      }
+    }
+    for (let i = state.rings.length - 1; i >= 0; i -= 1) {
+      const ring = state.rings[i];
+      ring.ttl -= dt;
+      if (ring.ttl <= 0) {
+        state.rings.splice(i, 1);
+      }
+    }
     for (let i = state.feedbackCues.length - 1; i >= 0; i -= 1) {
       const cue = state.feedbackCues[i];
       cue.y -= 26 * dt;
@@ -851,13 +916,14 @@
     }
 
     // Danger zone floor
-    context.fillStyle = "rgba(239, 68, 68, 0.08)";
+    const pulseAlpha = state.dangerPulse > 0 ? 0.08 + (state.dangerPulse / 0.45) * 0.26 : 0.08;
+    context.fillStyle = `rgba(239, 68, 68, ${pulseAlpha.toFixed(3)})`;
     context.fillRect(0, DANGER_LINE_Y, CANVAS_WIDTH, CANVAS_HEIGHT - DANGER_LINE_Y);
 
     // Danger line
     context.save();
-    context.strokeStyle = "rgba(248, 113, 113, 0.7)";
-    context.lineWidth = 2;
+    context.strokeStyle = state.dangerPulse > 0 ? "#ef4444" : "rgba(248, 113, 113, 0.7)";
+    context.lineWidth = state.dangerPulse > 0 ? 3.5 : 2;
     context.setLineDash([10, 8]);
     context.beginPath();
     context.moveTo(0, DANGER_LINE_Y);
@@ -988,6 +1054,30 @@
   }
 
   function drawFeedbackCues(context) {
+    for (const ring of state.rings) {
+      const progress = 1 - clamp(ring.ttl / ring.maxTtl, 0, 1);
+      const radius = ring.startRadius + (ring.endRadius - ring.startRadius) * progress;
+      context.save();
+      context.globalAlpha = 1 - progress;
+      context.strokeStyle = ring.color;
+      context.lineWidth = 2.5;
+      context.beginPath();
+      context.arc(ring.x, ring.y, radius, 0, Math.PI * 2);
+      context.stroke();
+      context.restore();
+    }
+
+    for (const particle of state.particles) {
+      const alpha = clamp(particle.ttl / particle.maxTtl, 0, 1);
+      context.save();
+      context.globalAlpha = alpha;
+      context.fillStyle = particle.color;
+      context.beginPath();
+      context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+    }
+
     for (const cue of state.feedbackCues) {
       const alpha = clamp(cue.ttl / cue.maxTtl, 0, 1);
       context.save();
