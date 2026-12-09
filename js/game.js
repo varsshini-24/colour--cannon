@@ -62,7 +62,9 @@
   const hudLevelNameEl = document.getElementById("hud-level-name");
   const hudScoreEl = document.getElementById("hud-score");
   const hudProgressEl = document.getElementById("hud-progress");
+  const hudProgressFillEl = document.getElementById("hud-progress-fill");
   const hudLivesEl = document.getElementById("hud-lives");
+  const hudPaintEl = document.getElementById("hud-paint");
   const hudTimeEl = document.getElementById("hud-time");
   const stageOverlayEl = document.getElementById("stage-overlay");
   const overlayTitleEl = document.getElementById("overlay-title");
@@ -153,6 +155,18 @@
       button.classList.toggle("is-selected", isMatch);
       button.setAttribute("aria-pressed", isMatch ? "true" : "false");
     });
+    updatePaintIndicator();
+  }
+
+  function updatePaintIndicator() {
+    if (!hudPaintEl) {
+      return;
+    }
+    const paint = PAINTS[state.selectedPaint] || PAINTS.red;
+    const glyph = paint.shape === "circle" ? "●" : paint.shape === "square" ? "■" : "▲";
+    const shapeLabel = paint.shape.charAt(0).toUpperCase() + paint.shape.slice(1);
+    hudPaintEl.textContent = `${glyph} ${paint.label} ${shapeLabel}`;
+    hudPaintEl.className = `hud-value hud-paint-badge hud-paint-badge--${paint.key}`;
   }
 
   function tryFire() {
@@ -567,9 +581,15 @@
     if (hudProgressEl) {
       hudProgressEl.textContent = `${state.cleared} / ${state.goal}`;
     }
-    if (hudLivesEl) {
-      hudLivesEl.textContent = String(state.lives);
+    if (hudProgressFillEl) {
+      const pct = state.goal > 0 ? clamp((state.cleared / state.goal) * 100, 0, 100) : 0;
+      hudProgressFillEl.style.width = `${pct}%`;
     }
+    if (hudLivesEl) {
+      const hearts = "♥".repeat(state.lives) + "♡".repeat(Math.max(0, STARTING_LIVES - state.lives));
+      hudLivesEl.textContent = `${hearts} (${state.lives})`;
+    }
+    updatePaintIndicator();
     if (hudTimeEl) {
       hudTimeEl.textContent = formatTime(state.timeRemaining);
       const isLow = state.timeRemaining !== null && state.timeRemaining <= 10;

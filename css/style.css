@@ -326,8 +326,8 @@ body {
   width: 100%;
   max-width: 800px;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .hud-value--warning {
@@ -335,25 +335,68 @@ body {
 }
 
 .hud-item {
-  background: var(--bg-panel);
+  background: linear-gradient(180deg, var(--bg-panel-alt) 0%, var(--bg-panel) 100%);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
-  padding: 8px 12px;
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  justify-content: center;
+  gap: 3px;
 }
 
 .hud-label {
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: var(--text-muted);
 }
 
 .hud-value {
-  font-size: 1.1rem;
+  font-size: 0.98rem;
   font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.7);
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.hud-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent-green);
+  transition: width 0.15s ease;
+}
+
+.hud-lives {
+  color: #fca5a5;
+  letter-spacing: 0.04em;
+}
+
+.hud-paint-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hud-paint-badge--red {
+  color: var(--paint-red);
+}
+
+.hud-paint-badge--blue {
+  color: var(--paint-blue);
+}
+
+.hud-paint-badge--yellow {
+  color: var(--paint-yellow);
 }
 
 .playfield-wrap {
