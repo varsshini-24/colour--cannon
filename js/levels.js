@@ -19,6 +19,31 @@
         "Switch paint: 1 Red Circle • 2 Blue Square • 3 Yellow Triangle",
         "Press Space to fire matching paint!"
       ]
+    },
+    {
+      id: 2,
+      name: "Moving Walls",
+      description: "Time your shots past a sliding barrier that absorbs projectiles.",
+      goal: 10,
+      timeLimit: 65,
+      spawnMode: "single",
+      spawnInterval: 2.0,
+      targetSpeed: 56,
+      lanes: [0, 3, 1, 4, 2],
+      colorPattern: ["red", "blue", "yellow", "blue", "red", "yellow"],
+      blockers: [
+        {
+          x: 400,
+          y: 278,
+          width: 160,
+          height: 18,
+          minX: 170,
+          maxX: 630,
+          speed: 135,
+          direction: 1
+        }
+      ],
+      tutorialHints: []
     }
   ];
 
