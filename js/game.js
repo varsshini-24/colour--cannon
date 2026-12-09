@@ -49,6 +49,7 @@
   const hudScoreEl = document.getElementById("hud-score");
   const hudProgressEl = document.getElementById("hud-progress");
   const hudLivesEl = document.getElementById("hud-lives");
+  const hudTimeEl = document.getElementById("hud-time");
   const stageOverlayEl = document.getElementById("stage-overlay");
   const overlayTitleEl = document.getElementById("overlay-title");
   const overlayMessageEl = document.getElementById("overlay-message");
@@ -89,6 +90,7 @@
     lives: STARTING_LIVES,
     cleared: 0,
     goal: DEFAULT_GOAL,
+    timeRemaining: null,
     fireCooldown: 0,
     projectiles: [],
     targets: [],
@@ -267,6 +269,7 @@
     state.lives = STARTING_LIVES;
     state.cleared = 0;
     state.goal = level.goal;
+    state.timeRemaining = typeof level.timeLimit === "number" ? level.timeLimit : null;
     state.fireCooldown = 0;
     state.projectiles = [];
     state.targets = [];
@@ -283,6 +286,16 @@
     loadLevel(state.currentLevelIndex);
   }
 
+  function formatTime(seconds) {
+    if (seconds === null || seconds === undefined) {
+      return "No Timer";
+    }
+    const whole = Math.max(0, Math.ceil(seconds));
+    const mins = Math.floor(whole / 60);
+    const secs = whole % 60;
+    return mins > 0 ? `${mins}:${String(secs).padStart(2, "0")}` : `${secs}s`;
+  }
+
   function updateHud() {
     const level = getCurrentLevel();
     if (hudLevelNameEl) {
@@ -296,6 +309,26 @@
     }
     if (hudLivesEl) {
       hudLivesEl.textContent = String(state.lives);
+    }
+    if (hudTimeEl) {
+      hudTimeEl.textContent = formatTime(state.timeRemaining);
+      const isLow = state.timeRemaining !== null && state.timeRemaining <= 10;
+      hudTimeEl.classList.toggle("hud-value--warning", isLow);
+    }
+  }
+
+  function updateCountdown(dt) {
+    if (state.timeRemaining === null) {
+      return;
+    }
+    const prevWhole = Math.ceil(state.timeRemaining);
+    state.timeRemaining = Math.max(0, state.timeRemaining - dt);
+    const nextWhole = Math.ceil(state.timeRemaining);
+    if (nextWhole !== prevWhole || state.timeRemaining === 0) {
+      updateHud();
+    }
+    if (state.timeRemaining <= 0) {
+      finishLevel(false, "Time ran out before reaching the goal.");
     }
   }
 
@@ -403,6 +436,10 @@
       return;
     }
     state.elapsed += dt;
+    updateCountdown(dt);
+    if (state.mode !== "playing") {
+      return;
+    }
     updateCannon(dt);
     updateProjectiles(dt);
     updateTargets(dt);
