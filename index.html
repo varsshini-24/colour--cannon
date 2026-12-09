@@ -39,21 +39,34 @@
             height="540"
             aria-label="Color Cannon game canvas"
           ></canvas>
+
+          <div id="stage-overlay" class="stage-overlay is-hidden" role="dialog" aria-modal="false" aria-labelledby="overlay-title">
+            <div class="overlay-card">
+              <h2 id="overlay-title" class="overlay-title">Level Cleared!</h2>
+              <p id="overlay-message" class="overlay-message">Great aim!</p>
+              <div class="overlay-actions">
+                <button id="overlay-retry-btn" type="button" class="btn btn-primary">Retry</button>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div class="paint-bar" role="group" aria-label="Paint color selection">
-          <button type="button" class="paint-btn is-selected" data-paint="red">
-            <span class="paint-swatch paint-swatch--red" aria-hidden="true">●</span>
-            <span>1: Red Circle</span>
-          </button>
-          <button type="button" class="paint-btn" data-paint="blue">
-            <span class="paint-swatch paint-swatch--blue" aria-hidden="true">■</span>
-            <span>2: Blue Square</span>
-          </button>
-          <button type="button" class="paint-btn" data-paint="yellow">
-            <span class="paint-swatch paint-swatch--yellow" aria-hidden="true">▲</span>
-            <span>3: Yellow Triangle</span>
-          </button>
+        <div class="controls-row">
+          <div class="paint-bar" role="group" aria-label="Paint color selection">
+            <button type="button" class="paint-btn is-selected" data-paint="red">
+              <span class="paint-swatch paint-swatch--red" aria-hidden="true">●</span>
+              <span>1: Red Circle</span>
+            </button>
+            <button type="button" class="paint-btn" data-paint="blue">
+              <span class="paint-swatch paint-swatch--blue" aria-hidden="true">■</span>
+              <span>2: Blue Square</span>
+            </button>
+            <button type="button" class="paint-btn" data-paint="yellow">
+              <span class="paint-swatch paint-swatch--yellow" aria-hidden="true">▲</span>
+              <span>3: Yellow Triangle</span>
+            </button>
+          </div>
+          <button id="hud-restart-btn" type="button" class="btn btn-secondary">Restart</button>
         </div>
       </section>
     </main>

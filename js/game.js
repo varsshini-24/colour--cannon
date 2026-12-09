@@ -48,6 +48,11 @@
   const hudScoreEl = document.getElementById("hud-score");
   const hudProgressEl = document.getElementById("hud-progress");
   const hudLivesEl = document.getElementById("hud-lives");
+  const stageOverlayEl = document.getElementById("stage-overlay");
+  const overlayTitleEl = document.getElementById("overlay-title");
+  const overlayMessageEl = document.getElementById("overlay-message");
+  const overlayRetryBtn = document.getElementById("overlay-retry-btn");
+  const hudRestartBtn = document.getElementById("hud-restart-btn");
 
   const input = {
     left: false,
@@ -190,6 +195,62 @@
     });
   }
 
+  function clearInputState() {
+    input.left = false;
+    input.right = false;
+    input.fire = false;
+  }
+
+  function showOverlay(title, message, retryLabel) {
+    if (!stageOverlayEl) {
+      return;
+    }
+    if (overlayTitleEl) {
+      overlayTitleEl.textContent = title;
+    }
+    if (overlayMessageEl) {
+      overlayMessageEl.textContent = message;
+    }
+    if (overlayRetryBtn && retryLabel) {
+      overlayRetryBtn.textContent = retryLabel;
+    }
+    stageOverlayEl.classList.remove("is-hidden");
+  }
+
+  function hideOverlay() {
+    if (stageOverlayEl) {
+      stageOverlayEl.classList.add("is-hidden");
+    }
+  }
+
+  function finishLevel(isWin, reason) {
+    state.mode = isWin ? "won" : "lost";
+    clearInputState();
+    if (isWin) {
+      showOverlay("Level Cleared!", `Score: ${state.score} • Targets: ${state.cleared}/${state.goal}`, "Play Again");
+    } else {
+      showOverlay("Level Failed", reason || "Out of lives! Try again.", "Retry");
+    }
+  }
+
+  function restartAttempt() {
+    state.mode = "playing";
+    state.elapsed = 0;
+    state.score = 0;
+    state.lives = STARTING_LIVES;
+    state.cleared = 0;
+    state.fireCooldown = 0;
+    state.projectiles = [];
+    state.targets = [];
+    state.feedbackCues = [];
+    state.spawnTimer = 0.6;
+    state.spawnIndex = 0;
+    state.cannon.x = CANVAS_WIDTH / 2;
+    clearInputState();
+    hideOverlay();
+    updateHud();
+  }
+
   function updateHud() {
     if (hudScoreEl) {
       hudScoreEl.textContent = String(state.score);
@@ -223,6 +284,10 @@
         state.lives = Math.max(0, state.lives - 1);
         addFeedbackCue("-1 Life", target.x, DANGER_LINE_Y - 14, "#f87171");
         updateHud();
+        if (state.lives <= 0) {
+          finishLevel(false, "All three lives were lost.");
+          return;
+        }
       }
     }
   }
@@ -266,6 +331,10 @@
           state.cleared += 1;
           addFeedbackCue(`+${POINTS_PER_MATCH}`, target.x, target.y, PAINTS[target.paintKey].fill);
           updateHud();
+          if (state.cleared >= state.goal) {
+            finishLevel(true);
+            return;
+          }
         } else {
           target.wrongHitFlash = 0.28;
           addFeedbackCue("Wrong Color!", target.x, target.y - 10, "#fca5a5");
@@ -291,10 +360,16 @@
   }
 
   function update(dt) {
+    if (state.mode !== "playing") {
+      return;
+    }
     state.elapsed += dt;
     updateCannon(dt);
     updateProjectiles(dt);
     updateTargets(dt);
+    if (state.mode !== "playing") {
+      return;
+    }
     handleProjectileTargetCollisions();
     updateFeedbackCues(dt);
   }
@@ -482,6 +557,12 @@
         selectPaint(button.dataset.paint);
       });
     });
+    if (overlayRetryBtn) {
+      overlayRetryBtn.addEventListener("click", restartAttempt);
+    }
+    if (hudRestartBtn) {
+      hudRestartBtn.addEventListener("click", restartAttempt);
+    }
     selectPaint(state.selectedPaint);
     updateHud();
     render();
