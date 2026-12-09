@@ -44,6 +44,23 @@
         }
       ],
       tutorialHints: []
+    },
+    {
+      id: 3,
+      name: "Color Shuffle",
+      description: "Targets alternate across lanes and mix colors frequently. Switch fast and line up each shot.",
+      goal: 12,
+      timeLimit: 65,
+      spawnMode: "single",
+      spawnInterval: 1.85,
+      targetSpeed: 60,
+      lanes: [0, 4, 1, 3, 2, 4, 0, 2, 3, 1],
+      colorPattern: [
+        "red", "yellow", "blue", "red", "blue", "yellow",
+        "blue", "red", "yellow", "blue", "yellow", "red"
+      ],
+      blockers: [],
+      tutorialHints: []
     }
   ];
 
