@@ -66,6 +66,10 @@
   const hudLivesEl = document.getElementById("hud-lives");
   const hudPaintEl = document.getElementById("hud-paint");
   const hudTimeEl = document.getElementById("hud-time");
+  const pauseOverlayEl = document.getElementById("pause-overlay");
+  const pauseResumeBtn = document.getElementById("pause-resume-btn");
+  const pauseRestartBtn = document.getElementById("pause-restart-btn");
+  const pauseMenuBtn = document.getElementById("pause-menu-btn");
   const stageOverlayEl = document.getElementById("stage-overlay");
   const overlayTitleEl = document.getElementById("overlay-title");
   const overlayMessageEl = document.getElementById("overlay-message");
@@ -77,6 +81,7 @@
   const campaignReplayBtn = document.getElementById("campaign-replay-btn");
   const campaignRetryBtn = document.getElementById("campaign-retry-btn");
   const campaignMenuBtn = document.getElementById("campaign-menu-btn");
+  const hudPauseBtn = document.getElementById("hud-pause-btn");
   const hudRestartBtn = document.getElementById("hud-restart-btn");
   const hudMenuBtn = document.getElementById("hud-menu-btn");
 
@@ -188,6 +193,16 @@
 
   function handleKeyDown(event) {
     const key = event.key.toLowerCase();
+    if (key === "escape") {
+      if (state.screen === "play" && (state.mode === "playing" || state.mode === "paused")) {
+        event.preventDefault();
+        togglePause();
+      }
+      return;
+    }
+    if (state.mode !== "playing") {
+      return;
+    }
     if (key === "arrowleft" || key === "a") {
       input.left = true;
       if (key === "arrowleft") {
@@ -273,6 +288,58 @@
     input.fire = false;
   }
 
+  function pauseGame() {
+    if (state.screen !== "play" || state.mode !== "playing") {
+      return;
+    }
+    state.mode = "paused";
+    clearInputState();
+    if (pauseOverlayEl) {
+      pauseOverlayEl.classList.remove("is-hidden");
+    }
+    if (hudPauseBtn) {
+      hudPauseBtn.textContent = "Resume";
+    }
+  }
+
+  function resumeGame() {
+    if (state.screen !== "play" || state.mode !== "paused") {
+      return;
+    }
+    clearInputState();
+    state.mode = "playing";
+    if (pauseOverlayEl) {
+      pauseOverlayEl.classList.add("is-hidden");
+    }
+    if (hudPauseBtn) {
+      hudPauseBtn.textContent = "Pause";
+    }
+  }
+
+  function togglePause() {
+    if (state.mode === "playing") {
+      pauseGame();
+    } else if (state.mode === "paused") {
+      resumeGame();
+    }
+  }
+
+  function handleWindowBlur() {
+    clearInputState();
+    if (state.screen === "play" && state.mode === "playing") {
+      pauseGame();
+    }
+  }
+
+  function handleVisibilityChange() {
+    if (document.hidden) {
+      clearInputState();
+      if (state.screen === "play" && state.mode === "playing") {
+        pauseGame();
+      }
+    }
+  }
+
   function showOverlay(title, message, retryLabel, showNext) {
     if (!stageOverlayEl) {
       return;
@@ -303,11 +370,17 @@
   }
 
   function hideOverlay() {
+    if (pauseOverlayEl) {
+      pauseOverlayEl.classList.add("is-hidden");
+    }
     if (stageOverlayEl) {
       stageOverlayEl.classList.add("is-hidden");
     }
     if (campaignOverlayEl) {
       campaignOverlayEl.classList.add("is-hidden");
+    }
+    if (hudPauseBtn) {
+      hudPauseBtn.textContent = "Pause";
     }
   }
 
@@ -1170,11 +1243,25 @@
     }
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("keyup", handleKeyUp);
+    window.addEventListener("blur", handleWindowBlur);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
     paintButtons.forEach((button) => {
       button.addEventListener("click", () => {
         selectPaint(button.dataset.paint);
       });
     });
+    if (pauseResumeBtn) {
+      pauseResumeBtn.addEventListener("click", resumeGame);
+    }
+    if (pauseRestartBtn) {
+      pauseRestartBtn.addEventListener("click", restartAttempt);
+    }
+    if (pauseMenuBtn) {
+      pauseMenuBtn.addEventListener("click", backToMenu);
+    }
+    if (hudPauseBtn) {
+      hudPauseBtn.addEventListener("click", togglePause);
+    }
     if (menuPlayBtn) {
       menuPlayBtn.addEventListener("click", () => {
         const targetIndex = clamp(state.unlockedLevel - 1, 0, LEVELS.length - 1);
