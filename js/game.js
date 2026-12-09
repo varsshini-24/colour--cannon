@@ -6,8 +6,36 @@
   const DANGER_LINE_Y = 448;
   const CANNON_MARGIN = 46;
 
+  const PAINTS = {
+    red: {
+      key: "red",
+      label: "Red",
+      shape: "circle",
+      fill: "#ff4d5a",
+      stroke: "#ffe4e6",
+      hotkey: "1"
+    },
+    blue: {
+      key: "blue",
+      label: "Blue",
+      shape: "square",
+      fill: "#38bdf8",
+      stroke: "#e0f2fe",
+      hotkey: "2"
+    },
+    yellow: {
+      key: "yellow",
+      label: "Yellow",
+      shape: "triangle",
+      fill: "#facc15",
+      stroke: "#fef9c3",
+      hotkey: "3"
+    }
+  };
+
   const canvas = document.getElementById("game-canvas");
   const ctx = canvas ? canvas.getContext("2d") : null;
+  const paintButtons = Array.from(document.querySelectorAll(".paint-btn"));
 
   const input = {
     left: false,
@@ -18,6 +46,7 @@
     mode: "playing",
     lastTimestamp: 0,
     elapsed: 0,
+    selectedPaint: "red",
     cannon: {
       x: CANVAS_WIDTH / 2,
       y: CANVAS_HEIGHT - 44,
@@ -29,6 +58,18 @@
 
   function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
+  }
+
+  function selectPaint(paintKey) {
+    if (!PAINTS[paintKey]) {
+      return;
+    }
+    state.selectedPaint = paintKey;
+    paintButtons.forEach((button) => {
+      const isMatch = button.dataset.paint === paintKey;
+      button.classList.toggle("is-selected", isMatch);
+      button.setAttribute("aria-pressed", isMatch ? "true" : "false");
+    });
   }
 
   function handleKeyDown(event) {
@@ -43,6 +84,12 @@
       if (key === "arrowright") {
         event.preventDefault();
       }
+    } else if (key === "1") {
+      selectPaint("red");
+    } else if (key === "2") {
+      selectPaint("blue");
+    } else if (key === "3") {
+      selectPaint("yellow");
     }
   }
 
@@ -112,8 +159,37 @@
     context.restore();
   }
 
+  function drawPaintSymbol(context, paintKey, x, y, radius) {
+    const paint = PAINTS[paintKey] || PAINTS.red;
+    context.save();
+    context.fillStyle = paint.fill;
+    context.strokeStyle = paint.stroke;
+    context.lineWidth = 2.5;
+    context.beginPath();
+
+    if (paint.shape === "circle") {
+      context.arc(x, y, radius, 0, Math.PI * 2);
+    } else if (paint.shape === "square") {
+      const side = radius * 1.72;
+      context.roundRect(x - side / 2, y - side / 2, side, side, 4);
+    } else {
+      const topY = y - radius * 1.1;
+      const bottomY = y + radius * 0.85;
+      const halfBase = radius * 1.05;
+      context.moveTo(x, topY);
+      context.lineTo(x + halfBase, bottomY);
+      context.lineTo(x - halfBase, bottomY);
+      context.closePath();
+    }
+
+    context.fill();
+    context.stroke();
+    context.restore();
+  }
+
   function drawCannon(context) {
     const { x, y, width, height } = state.cannon;
+    const activePaint = PAINTS[state.selectedPaint] || PAINTS.red;
     context.save();
     context.translate(x, y);
 
@@ -126,8 +202,8 @@
     context.fill();
     context.stroke();
 
-    // Barrel tip rim
-    context.fillStyle = "#94a3b8";
+    // Barrel tip rim tinted with active paint
+    context.fillStyle = activePaint.fill;
     context.beginPath();
     context.roundRect(-15, -36, 30, 8, 4);
     context.fill();
@@ -147,6 +223,9 @@
     context.arc(width / 2 - 12, height / 2 + 2, 9, 0, Math.PI * 2);
     context.fill();
     context.stroke();
+
+    // Selected paint badge on cannon center
+    drawPaintSymbol(context, state.selectedPaint, 0, 5, 10);
 
     context.restore();
   }
@@ -177,6 +256,12 @@
     }
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("keyup", handleKeyUp);
+    paintButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        selectPaint(button.dataset.paint);
+      });
+    });
+    selectPaint(state.selectedPaint);
     render();
     window.requestAnimationFrame(tick);
   }
