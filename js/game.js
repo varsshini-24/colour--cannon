@@ -87,6 +87,9 @@
   const touchLeftBtn = document.getElementById("touch-left-btn");
   const touchRightBtn = document.getElementById("touch-right-btn");
   const touchFireBtn = document.getElementById("touch-fire-btn");
+  const muteToggleBtn = document.getElementById("mute-toggle-btn");
+
+  let audioCtx = null;
 
   const input = {
     left: false,
@@ -152,6 +155,91 @@
     }
   };
 
+  function getAudioContext() {
+    if (audioCtx) {
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) {
+      return null;
+    }
+    audioCtx = new AudioCtor();
+    return audioCtx;
+  }
+
+  function playTone(freq, duration, waveType, volume, delay, endFreq) {
+    const context = getAudioContext();
+    if (!context) {
+      return;
+    }
+    const now = context.currentTime + (delay || 0);
+    const osc = context.createOscillator();
+    const gain = context.createGain();
+    osc.type = waveType || "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    if (typeof endFreq === "number") {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+    }
+    gain.gain.setValueAtTime(volume || 0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(context.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  }
+
+  function playSound(effect) {
+    if (state.muted) {
+      return;
+    }
+    try {
+      if (effect === "fire") {
+        playTone(460, 0.09, "triangle", 0.07, 0, 680);
+      } else if (effect === "match") {
+        playTone(540, 0.09, "sine", 0.09, 0, 760);
+        playTone(760, 0.12, "sine", 0.08, 0.05, 920);
+      } else if (effect === "wrong") {
+        playTone(190, 0.14, "sawtooth", 0.06, 0, 140);
+      } else if (effect === "block") {
+        playTone(260, 0.08, "square", 0.05, 0, 180);
+      } else if (effect === "lifeLost") {
+        playTone(280, 0.16, "sawtooth", 0.08, 0, 130);
+      } else if (effect === "win") {
+        playTone(523, 0.11, "triangle", 0.08, 0);
+        playTone(659, 0.11, "triangle", 0.08, 0.09);
+        playTone(784, 0.18, "triangle", 0.09, 0.18);
+      } else if (effect === "lose") {
+        playTone(320, 0.14, "sawtooth", 0.07, 0);
+        playTone(240, 0.14, "sawtooth", 0.07, 0.12);
+        playTone(170, 0.22, "sawtooth", 0.07, 0.24);
+      } else if (effect === "select") {
+        playTone(420, 0.05, "sine", 0.05, 0);
+      }
+    } catch (err) {
+      // Ignore Web Audio errors when autoplay is blocked.
+    }
+  }
+
+  function updateMuteButton() {
+    if (!muteToggleBtn) {
+      return;
+    }
+    muteToggleBtn.textContent = state.muted ? "Sound: Off" : "Sound: On";
+    muteToggleBtn.setAttribute("aria-pressed", state.muted ? "true" : "false");
+  }
+
+  function toggleMute() {
+    state.muted = !state.muted;
+    updateMuteButton();
+    saveProgress();
+    if (!state.muted) {
+      playSound("select");
+    }
+  }
+
   function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
   }
@@ -159,6 +247,9 @@
   function selectPaint(paintKey) {
     if (!PAINTS[paintKey]) {
       return;
+    }
+    if (state.selectedPaint !== paintKey && state.screen === "play") {
+      playSound("select");
     }
     state.selectedPaint = paintKey;
     paintButtons.forEach((button) => {
@@ -192,6 +283,7 @@
       paintKey: state.selectedPaint
     });
     state.fireCooldown = FIRE_COOLDOWN;
+    playSound("fire");
   }
 
   function handleKeyDown(event) {
@@ -421,6 +513,7 @@
     state.mode = isWin ? "won" : "lost";
     clearInputState();
     if (isWin) {
+      playSound("win");
       const level = getCurrentLevel();
       state.clearedLevels[level.id] = true;
       state.bestScores[level.id] = Math.max(state.bestScores[level.id] || 0, state.score);
@@ -442,6 +535,7 @@
         true
       );
     } else {
+      playSound("lose");
       showOverlay("Level Failed", reason || "Out of lives! Try again.", "Retry", false);
     }
   }
@@ -521,6 +615,7 @@
     state.clearedLevels = { ...saved.clearedLevels };
     state.bestScores = { ...saved.bestScores };
     state.muted = Boolean(saved.muted);
+    updateMuteButton();
   }
 
   function updateMenuPlayButton() {
@@ -808,6 +903,7 @@
         spawnBurst(target.x, DANGER_LINE_Y, "#f87171", 10, 0.9);
         spawnRing(target.x, DANGER_LINE_Y, "#ef4444", 10, 42);
         addFeedbackCue("-1 Life", target.x, DANGER_LINE_Y - 14, "#fca5a5");
+        playSound("lifeLost");
         updateHud();
         if (state.lives <= 0) {
           finishLevel(false, "All three lives were lost.");
@@ -860,6 +956,7 @@
           spawnBurst(projectile.x, blocker.y + blocker.height / 2, "#94a3b8", 6, 0.7);
           spawnRing(projectile.x, blocker.y + blocker.height / 2, "#cbd5e1", 6, 22);
           addFeedbackCue("Blocked!", projectile.x, blocker.y + blocker.height / 2 + 16, "#cbd5e1");
+          playSound("block");
           break;
         }
       }
@@ -931,6 +1028,7 @@
           spawnBurst(target.x, target.y, matchColor, 12, 1.1);
           spawnRing(target.x, target.y, matchColor, 12, 42);
           addFeedbackCue(`+${POINTS_PER_MATCH}`, target.x, target.y, matchColor);
+          playSound("match");
           updateHud();
           if (state.cleared >= state.goal) {
             finishLevel(true);
@@ -940,6 +1038,7 @@
           target.wrongHitFlash = 0.32;
           spawnRing(projectile.x, projectile.y, "#94a3b8", 8, 24);
           addFeedbackCue("Wrong Color!", target.x, target.y - 12, "#fca5a5");
+          playSound("wrong");
         }
         break;
       }
@@ -1342,6 +1441,9 @@
     }
     if (hudMenuBtn) {
       hudMenuBtn.addEventListener("click", backToMenu);
+    }
+    if (muteToggleBtn) {
+      muteToggleBtn.addEventListener("click", toggleMute);
     }
     bindHoldButton(touchLeftBtn, "left");
     bindHoldButton(touchRightBtn, "right");
