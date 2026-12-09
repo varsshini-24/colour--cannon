@@ -5,6 +5,9 @@
   const CANVAS_HEIGHT = 540;
   const DANGER_LINE_Y = 448;
   const CANNON_MARGIN = 46;
+  const FIRE_COOLDOWN = 0.24;
+  const PROJECTILE_SPEED = 580;
+  const PROJECTILE_RADIUS = 10;
 
   const PAINTS = {
     red: {
@@ -39,7 +42,8 @@
 
   const input = {
     left: false,
-    right: false
+    right: false,
+    fire: false
   };
 
   const state = {
@@ -47,6 +51,8 @@
     lastTimestamp: 0,
     elapsed: 0,
     selectedPaint: "red",
+    fireCooldown: 0,
+    projectiles: [],
     cannon: {
       x: CANVAS_WIDTH / 2,
       y: CANVAS_HEIGHT - 44,
@@ -72,6 +78,20 @@
     });
   }
 
+  function tryFire() {
+    if (state.mode !== "playing" || state.fireCooldown > 0) {
+      return;
+    }
+    state.projectiles.push({
+      x: state.cannon.x,
+      y: state.cannon.y - 38,
+      vy: -PROJECTILE_SPEED,
+      radius: PROJECTILE_RADIUS,
+      paintKey: state.selectedPaint
+    });
+    state.fireCooldown = FIRE_COOLDOWN;
+  }
+
   function handleKeyDown(event) {
     const key = event.key.toLowerCase();
     if (key === "arrowleft" || key === "a") {
@@ -90,6 +110,10 @@
       selectPaint("blue");
     } else if (key === "3") {
       selectPaint("yellow");
+    } else if (event.code === "Space" || key === " ") {
+      event.preventDefault();
+      input.fire = true;
+      tryFire();
     }
   }
 
@@ -99,6 +123,8 @@
       input.left = false;
     } else if (key === "arrowright" || key === "d") {
       input.right = false;
+    } else if (event.code === "Space" || key === " ") {
+      input.fire = false;
     }
   }
 
@@ -119,9 +145,26 @@
     }
   }
 
+  function updateProjectiles(dt) {
+    if (state.fireCooldown > 0) {
+      state.fireCooldown = Math.max(0, state.fireCooldown - dt);
+    }
+    if (input.fire && state.fireCooldown <= 0) {
+      tryFire();
+    }
+    for (let i = state.projectiles.length - 1; i >= 0; i -= 1) {
+      const projectile = state.projectiles[i];
+      projectile.y += projectile.vy * dt;
+      if (projectile.y < -projectile.radius * 2) {
+        state.projectiles.splice(i, 1);
+      }
+    }
+  }
+
   function update(dt) {
     state.elapsed += dt;
     updateCannon(dt);
+    updateProjectiles(dt);
   }
 
   function drawPlayfield(context) {
@@ -230,11 +273,27 @@
     context.restore();
   }
 
+  function drawProjectiles(context) {
+    for (const projectile of state.projectiles) {
+      const paint = PAINTS[projectile.paintKey] || PAINTS.red;
+      context.save();
+      context.fillStyle = paint.fill;
+      context.globalAlpha = 0.28;
+      context.beginPath();
+      context.ellipse(projectile.x, projectile.y + 12, 5, 10, 0, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+
+      drawPaintSymbol(context, projectile.paintKey, projectile.x, projectile.y, projectile.radius);
+    }
+  }
+
   function render() {
     if (!ctx) {
       return;
     }
     drawPlayfield(ctx);
+    drawProjectiles(ctx);
     drawCannon(ctx);
   }
 
