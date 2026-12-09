@@ -1,0 +1,88 @@
+:root {
+  --bg-page: #070d1d;
+  --bg-navy: #0d1630;
+  --bg-panel: #152244;
+  --bg-panel-alt: #1c2c57;
+  --border-subtle: rgba(148, 163, 184, 0.25);
+  --text-primary: #f8fafc;
+  --text-muted: #cbd5e1;
+  --paint-red: #ff4d5a;
+  --paint-blue: #38bdf8;
+  --paint-yellow: #facc15;
+  --accent-green: #22c55e;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: radial-gradient(circle at top, #132147 0%, var(--bg-page) 70%);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.4;
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.game-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.game-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.game-root {
+  background: var(--bg-navy);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+
+.shell-placeholder {
+  min-height: 360px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+}
+
+.shell-status {
+  margin: 0;
+  font-size: 1rem;
+}
