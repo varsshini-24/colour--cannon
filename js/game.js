@@ -1483,5 +1483,39 @@
     window.requestAnimationFrame(tick);
   }
 
+  window.ColorCannon = {
+    CANVAS_WIDTH,
+    CANVAS_HEIGHT,
+    DANGER_LINE_Y,
+    CANNON_MARGIN,
+    POINTS_PER_MATCH,
+    STARTING_LIVES,
+    STORAGE_KEY,
+    PAINTS,
+    LANES,
+    LEVELS,
+    state,
+    loadLevel,
+    restartAttempt,
+    selectPaint,
+    tryFire,
+    pauseGame,
+    resumeGame,
+    togglePause,
+    toggleMute,
+    update,
+    spawnTarget,
+    circlesOverlap,
+    circleRectOverlap,
+    createDefaultSave,
+    loadProgress,
+    saveProgress,
+    applySavedProgress,
+    getLevelStatus,
+    showScreen,
+    backToMenu,
+    goToNextLevel
+  };
+
   init();
 })();
