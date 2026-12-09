@@ -61,6 +61,27 @@
       ],
       blockers: [],
       tutorialHints: []
+    },
+    {
+      id: 4,
+      name: "Double Lane",
+      description: "Staggered pairs drop in two lanes with breathing room to clear both.",
+      goal: 14,
+      timeLimit: 70,
+      spawnMode: "staggered_pair",
+      spawnInterval: 2.75,
+      pairStaggerY: 58,
+      targetSpeed: 54,
+      lanePairs: [
+        [0, 3],
+        [1, 4],
+        [2, 0],
+        [3, 1],
+        [4, 2]
+      ],
+      colorPattern: ["red", "blue", "yellow", "red", "blue", "yellow", "yellow", "blue"],
+      blockers: [],
+      tutorialHints: []
     }
   ];
 

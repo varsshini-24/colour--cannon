@@ -350,9 +350,23 @@
     if (state.spawnTimer <= 0) {
       const lanes = level.lanes && level.lanes.length ? level.lanes : [0, 1, 2, 3, 4];
       const colors = level.colorPattern && level.colorPattern.length ? level.colorPattern : PAINT_KEYS;
-      const lane = lanes[state.spawnIndex % lanes.length];
-      const paintKey = colors[state.spawnIndex % colors.length];
-      spawnTarget(lane, paintKey, level.targetSpeed || 52, 0);
+      const speed = level.targetSpeed || 52;
+
+      if (level.spawnMode === "staggered_pair") {
+        const pairLanes = level.lanePairs && level.lanePairs.length
+          ? level.lanePairs[state.spawnIndex % level.lanePairs.length]
+          : [lanes[state.spawnIndex % lanes.length], lanes[(state.spawnIndex + 2) % lanes.length]];
+        const firstColor = colors[(state.spawnIndex * 2) % colors.length];
+        const secondColor = colors[(state.spawnIndex * 2 + 1) % colors.length];
+        const staggerY = level.pairStaggerY || 56;
+        spawnTarget(pairLanes[0], firstColor, speed, 0);
+        spawnTarget(pairLanes[1], secondColor, speed, staggerY);
+      } else {
+        const lane = lanes[state.spawnIndex % lanes.length];
+        const paintKey = colors[state.spawnIndex % colors.length];
+        spawnTarget(lane, paintKey, speed, 0);
+      }
+
       state.spawnIndex += 1;
       state.spawnTimer = level.spawnInterval || 2.0;
     }
