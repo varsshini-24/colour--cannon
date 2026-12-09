@@ -8,6 +8,9 @@
   const FIRE_COOLDOWN = 0.24;
   const PROJECTILE_SPEED = 580;
   const PROJECTILE_RADIUS = 10;
+  const TARGET_RADIUS = 22;
+  const LANES = [120, 260, 400, 540, 680];
+  const PAINT_KEYS = ["red", "blue", "yellow"];
 
   const PAINTS = {
     red: {
@@ -53,6 +56,9 @@
     selectedPaint: "red",
     fireCooldown: 0,
     projectiles: [],
+    targets: [],
+    spawnTimer: 0.6,
+    spawnIndex: 0,
     cannon: {
       x: CANVAS_WIDTH / 2,
       y: CANVAS_HEIGHT - 44,
@@ -161,10 +167,45 @@
     }
   }
 
+  function spawnTarget(laneIndex, paintKey, speed, yOffset) {
+    const safeLane = ((laneIndex % LANES.length) + LANES.length) % LANES.length;
+    state.targets.push({
+      x: LANES[safeLane],
+      y: -TARGET_RADIUS - (yOffset || 0),
+      radius: TARGET_RADIUS,
+      speed: speed || 58,
+      paintKey: PAINTS[paintKey] ? paintKey : "red",
+      wrongHitFlash: 0
+    });
+  }
+
+  function updateTargets(dt) {
+    state.spawnTimer -= dt;
+    if (state.spawnTimer <= 0) {
+      const lane = (state.spawnIndex * 2) % LANES.length;
+      const paintKey = PAINT_KEYS[state.spawnIndex % PAINT_KEYS.length];
+      spawnTarget(lane, paintKey, 58, 0);
+      state.spawnIndex += 1;
+      state.spawnTimer = 1.9;
+    }
+
+    for (let i = state.targets.length - 1; i >= 0; i -= 1) {
+      const target = state.targets[i];
+      target.y += target.speed * dt;
+      if (target.wrongHitFlash > 0) {
+        target.wrongHitFlash = Math.max(0, target.wrongHitFlash - dt);
+      }
+      if (target.y - target.radius > CANVAS_HEIGHT) {
+        state.targets.splice(i, 1);
+      }
+    }
+  }
+
   function update(dt) {
     state.elapsed += dt;
     updateCannon(dt);
     updateProjectiles(dt);
+    updateTargets(dt);
   }
 
   function drawPlayfield(context) {
@@ -288,11 +329,25 @@
     }
   }
 
+  function drawTargets(context) {
+    for (const target of state.targets) {
+      context.save();
+      context.fillStyle = "rgba(15, 23, 42, 0.78)";
+      context.beginPath();
+      context.arc(target.x, target.y, target.radius + 5, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+
+      drawPaintSymbol(context, target.paintKey, target.x, target.y, target.radius);
+    }
+  }
+
   function render() {
     if (!ctx) {
       return;
     }
     drawPlayfield(ctx);
+    drawTargets(ctx);
     drawProjectiles(ctx);
     drawCannon(ctx);
   }
