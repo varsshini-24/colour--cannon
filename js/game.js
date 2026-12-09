@@ -49,6 +49,11 @@
   const levelSelectScreenEl = document.getElementById("level-select-screen");
   const levelGridEl = document.getElementById("level-grid");
   const levelsBackBtn = document.getElementById("levels-back-btn");
+  const howtoScreenEl = document.getElementById("howto-screen");
+  const howtoBackBtn = document.getElementById("howto-back-btn");
+  const howtoPlayBtn = document.getElementById("howto-play-btn");
+  const level1HintBarEl = document.getElementById("level1-hint-bar");
+  const level1HintTextEl = document.getElementById("level1-hint-text");
   const playScreenEl = document.getElementById("play-screen");
   const menuPlayBtn = document.getElementById("menu-play-btn");
   const menuLevelsBtn = document.getElementById("menu-levels-btn");
@@ -453,6 +458,21 @@
     });
   }
 
+  function updateTutorialHintBar() {
+    if (!level1HintBarEl || !level1HintTextEl) {
+      return;
+    }
+    const level = getCurrentLevel();
+    const hints = level.tutorialHints || [];
+    if (hints.length === 0 || state.mode !== "playing") {
+      level1HintBarEl.classList.add("is-hidden");
+      return;
+    }
+    level1HintBarEl.classList.remove("is-hidden");
+    const index = Math.min(hints.length - 1, Math.floor(state.elapsed / 4.5));
+    level1HintTextEl.textContent = hints[index];
+  }
+
   function showScreen(screenName) {
     state.screen = screenName;
     if (menuScreenEl) {
@@ -460,6 +480,9 @@
     }
     if (levelSelectScreenEl) {
       levelSelectScreenEl.classList.toggle("is-hidden", screenName !== "level-select");
+    }
+    if (howtoScreenEl) {
+      howtoScreenEl.classList.toggle("is-hidden", screenName !== "howto");
     }
     if (playScreenEl) {
       playScreenEl.classList.toggle("is-hidden", screenName !== "play");
@@ -516,6 +539,7 @@
     clearInputState();
     hideOverlay();
     updateHud();
+    updateTutorialHintBar();
   }
 
   function restartAttempt() {
@@ -770,6 +794,7 @@
       return;
     }
     state.elapsed += dt;
+    updateTutorialHintBar();
     updateCountdown(dt);
     if (state.mode !== "playing") {
       return;
@@ -1053,7 +1078,16 @@
       levelsBackBtn.addEventListener("click", () => showScreen("menu"));
     }
     if (menuHowToBtn) {
-      menuHowToBtn.addEventListener("click", () => showScreen("menu"));
+      menuHowToBtn.addEventListener("click", () => showScreen("howto"));
+    }
+    if (howtoBackBtn) {
+      howtoBackBtn.addEventListener("click", () => showScreen("menu"));
+    }
+    if (howtoPlayBtn) {
+      howtoPlayBtn.addEventListener("click", () => {
+        const targetIndex = clamp(state.unlockedLevel - 1, 0, LEVELS.length - 1);
+        loadLevel(targetIndex);
+      });
     }
     if (overlayNextBtn) {
       overlayNextBtn.addEventListener("click", goToNextLevel);

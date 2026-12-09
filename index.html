@@ -46,6 +46,42 @@
         <div id="level-grid" class="level-grid"></div>
       </section>
 
+      <section id="howto-screen" class="howto-screen is-hidden" aria-label="How to Play">
+        <div class="screen-header">
+          <div>
+            <h2 class="screen-title">How to Play</h2>
+            <p class="screen-subtitle">Learn the controls, paint shapes, and arcade rules.</p>
+          </div>
+          <button id="howto-back-btn" type="button" class="btn btn-secondary">Back to Menu</button>
+        </div>
+
+        <div class="howto-grid">
+          <article class="howto-card">
+            <h3>Controls</h3>
+            <ul class="howto-list">
+              <li><strong>Left / Right</strong> or <strong>A / D</strong>: Slide cannon</li>
+              <li><strong>1</strong>: Red Circle &bull; <strong>2</strong>: Blue Square &bull; <strong>3</strong>: Yellow Triangle</li>
+              <li><strong>Space</strong>: Fire paint shot</li>
+              <li><strong>Escape</strong>: Pause or resume</li>
+            </ul>
+          </article>
+
+          <article class="howto-card">
+            <h3>Rules &amp; Scoring</h3>
+            <ul class="howto-list">
+              <li>Matching a target clears it for <strong>+100 points</strong>.</li>
+              <li>Wrong-color shots disappear without clearing the target.</li>
+              <li>Sliding walls absorb projectiles &mdash; aim through openings.</li>
+              <li>Targets crossing the red danger line cost <strong>1 life</strong> (3 lives total).</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="howto-footer">
+          <button id="howto-play-btn" type="button" class="btn btn-primary">Start Playing</button>
+        </div>
+      </section>
+
       <section id="play-screen" class="play-screen is-hidden" aria-label="Color Cannon playfield">
         <div class="hud-bar" aria-label="Game status">
           <div class="hud-item">
@@ -68,6 +104,11 @@
             <span class="hud-label">Time</span>
             <strong id="hud-time" class="hud-value">No Timer</strong>
           </div>
+        </div>
+
+        <div id="level1-hint-bar" class="hint-bar is-hidden" aria-live="polite">
+          <span class="hint-badge">Training Tip</span>
+          <span id="level1-hint-text">Move with Arrow keys or A/D, switch paints with 1 / 2 / 3, and fire with Space!</span>
         </div>
 
         <div class="playfield-wrap">
