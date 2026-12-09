@@ -158,6 +158,46 @@
       ],
       blockers: [],
       tutorialHints: []
+    },
+    {
+      id: 8,
+      name: "Final Splash",
+      description: "Staggered pairs, mixed-color waves, and a moving wall build toward a fast finale.",
+      goal: 20,
+      timeLimit: 90,
+      spawnMode: "waves",
+      pairStaggerY: 58,
+      targetSpeed: 58,
+      lanes: [0, 3, 1, 4, 2],
+      lanePairs: [
+        [0, 3],
+        [4, 1],
+        [2, 0],
+        [3, 1]
+      ],
+      colorPattern: [
+        "red", "blue", "yellow", "blue", "red", "yellow",
+        "yellow", "red", "blue", "red", "yellow", "blue"
+      ],
+      waves: [
+        { bursts: 4, interval: 1.5, speed: 54, mode: "single", breakAfter: 2.8 },
+        { bursts: 3, interval: 2.45, speed: 56, mode: "staggered_pair", breakAfter: 2.8 },
+        { bursts: 5, interval: 1.2, speed: 60, mode: "single", breakAfter: 2.5 },
+        { bursts: 4, interval: 2.15, speed: 62, mode: "staggered_pair", breakAfter: 2.4 }
+      ],
+      blockers: [
+        {
+          x: 400,
+          y: 266,
+          width: 145,
+          height: 18,
+          minX: 165,
+          maxX: 635,
+          speed: 140,
+          direction: 1
+        }
+      ],
+      tutorialHints: []
     }
   ];
 
