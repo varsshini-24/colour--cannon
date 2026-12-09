@@ -422,6 +422,9 @@
     if (pauseOverlayEl) {
       pauseOverlayEl.classList.remove("is-hidden");
     }
+    if (pauseResumeBtn) {
+      pauseResumeBtn.focus();
+    }
     if (hudPauseBtn) {
       hudPauseBtn.textContent = "Resume";
     }
@@ -482,6 +485,11 @@
       overlayNextBtn.classList.toggle("is-hidden", !showNext);
     }
     stageOverlayEl.classList.remove("is-hidden");
+    if (showNext && overlayNextBtn) {
+      overlayNextBtn.focus();
+    } else if (overlayRetryBtn) {
+      overlayRetryBtn.focus();
+    }
   }
 
   function showCampaignComplete() {
@@ -492,6 +500,9 @@
       campaignMessageEl.textContent = `You cleared Final Splash with ${state.score} points and completed all 8 levels!`;
     }
     campaignOverlayEl.classList.remove("is-hidden");
+    if (campaignReplayBtn) {
+      campaignReplayBtn.focus();
+    }
   }
 
   function hideOverlay() {
@@ -963,7 +974,18 @@
     }
   }
 
+  const reducedMotionQuery = typeof window !== "undefined" && typeof window.matchMedia === "function"
+    ? window.matchMedia("(prefers-reduced-motion: reduce)")
+    : null;
+
+  function prefersReducedMotion() {
+    return Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+  }
+
   function spawnBurst(x, y, color, count, speedScale) {
+    if (prefersReducedMotion()) {
+      return;
+    }
     const particleCount = count || 10;
     const scale = speedScale || 1;
     for (let i = 0; i < particleCount; i += 1) {
@@ -983,6 +1005,9 @@
   }
 
   function spawnRing(x, y, color, startRadius, endRadius) {
+    if (prefersReducedMotion()) {
+      return;
+    }
     state.rings.push({
       x,
       y,
@@ -1051,7 +1076,7 @@
 
   function updateFeedbackCues(dt) {
     if (state.dangerPulse > 0) {
-      state.dangerPulse = Math.max(0, state.dangerPulse - dt);
+      state.dangerPulse = prefersReducedMotion() ? 0 : Math.max(0, state.dangerPulse - dt);
     }
     for (let i = state.particles.length - 1; i >= 0; i -= 1) {
       const particle = state.particles[i];
@@ -1071,7 +1096,9 @@
     }
     for (let i = state.feedbackCues.length - 1; i >= 0; i -= 1) {
       const cue = state.feedbackCues[i];
-      cue.y -= 26 * dt;
+      if (!prefersReducedMotion()) {
+        cue.y -= 26 * dt;
+      }
       cue.ttl -= dt;
       if (cue.ttl <= 0) {
         state.feedbackCues.splice(i, 1);
