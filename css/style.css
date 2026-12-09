@@ -551,3 +551,92 @@ body {
 .paint-swatch--yellow {
   color: var(--paint-yellow);
 }
+
+@media (max-width: 820px) {
+  .level-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hud-bar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .howto-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .playfield-wrap {
+    max-height: 58vh;
+  }
+}
+
+@media (max-width: 560px) {
+  .app-shell {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .app-header {
+    padding: 10px 14px;
+  }
+
+  .game-title {
+    font-size: 1.25rem;
+  }
+
+  .game-subtitle {
+    font-size: 0.82rem;
+  }
+
+  .game-root {
+    padding: 10px;
+  }
+
+  .menu-hero {
+    padding: 20px 16px;
+  }
+
+  .menu-heading {
+    font-size: 1.45rem;
+  }
+
+  .hud-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .hud-item {
+    padding: 6px 8px;
+  }
+
+  .controls-row {
+    justify-content: center;
+  }
+
+  .paint-bar {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .paint-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 8px 10px;
+    font-size: 0.85rem;
+  }
+
+  .utility-actions {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .overlay-card {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 400px) {
+  .level-grid {
+    grid-template-columns: 1fr;
+  }
+}
