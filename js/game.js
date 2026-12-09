@@ -12,6 +12,7 @@
   const POINTS_PER_MATCH = 100;
   const STARTING_LIVES = 3;
   const DEFAULT_GOAL = 8;
+  const STORAGE_KEY = "colorCannonSave_v1";
   const LANES = [120, 260, 400, 540, 680];
   const PAINT_KEYS = ["red", "blue", "yellow"];
 
@@ -105,6 +106,7 @@
     unlockedLevel: 1,
     clearedLevels: {},
     bestScores: {},
+    muted: false,
     selectedPaint: "red",
     score: 0,
     lives: STARTING_LIVES,
@@ -297,6 +299,8 @@
       if (level.id >= state.unlockedLevel && level.id < LEVELS.length) {
         state.unlockedLevel = level.id + 1;
       }
+      saveProgress();
+      updateMenuPlayButton();
 
       const hasNext = state.currentLevelIndex < LEVELS.length - 1;
       if (!hasNext) {
@@ -322,6 +326,83 @@
 
   function getCurrentLevel() {
     return LEVELS[state.currentLevelIndex] || LEVELS[0];
+  }
+
+  function createDefaultSave() {
+    return {
+      unlockedLevel: 1,
+      clearedLevels: {},
+      bestScores: {},
+      muted: false
+    };
+  }
+
+  function loadProgress(storage) {
+    const store = storage || (typeof window !== "undefined" ? window.localStorage : null);
+    const defaults = createDefaultSave();
+    if (!store) {
+      return defaults;
+    }
+    try {
+      const raw = store.getItem(STORAGE_KEY);
+      if (!raw) {
+        return defaults;
+      }
+      const parsed = JSON.parse(raw);
+      const unlocked = Number.isInteger(parsed.unlockedLevel)
+        ? clamp(parsed.unlockedLevel, 1, LEVELS.length)
+        : 1;
+      const cleared = parsed.clearedLevels && typeof parsed.clearedLevels === "object"
+        ? parsed.clearedLevels
+        : {};
+      const bests = parsed.bestScores && typeof parsed.bestScores === "object"
+        ? parsed.bestScores
+        : {};
+      return {
+        unlockedLevel: unlocked,
+        clearedLevels: cleared,
+        bestScores: bests,
+        muted: Boolean(parsed.muted)
+      };
+    } catch (err) {
+      return defaults;
+    }
+  }
+
+  function saveProgress(storage) {
+    const store = storage || (typeof window !== "undefined" ? window.localStorage : null);
+    if (!store) {
+      return false;
+    }
+    try {
+      const payload = {
+        unlockedLevel: state.unlockedLevel,
+        clearedLevels: state.clearedLevels,
+        bestScores: state.bestScores,
+        muted: state.muted
+      };
+      store.setItem(STORAGE_KEY, JSON.stringify(payload));
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function applySavedProgress(saved) {
+    state.unlockedLevel = saved.unlockedLevel;
+    state.clearedLevels = { ...saved.clearedLevels };
+    state.bestScores = { ...saved.bestScores };
+    state.muted = Boolean(saved.muted);
+  }
+
+  function updateMenuPlayButton() {
+    if (!menuPlayBtn) {
+      return;
+    }
+    const hasProgress = state.unlockedLevel > 1 || Object.keys(state.clearedLevels).length > 0;
+    menuPlayBtn.textContent = hasProgress
+      ? `Continue (Level ${state.unlockedLevel})`
+      : "Play";
   }
 
   function getLevelStatus(levelId) {
@@ -385,6 +466,8 @@
     }
     if (screenName === "level-select") {
       renderLevelSelect();
+    } else if (screenName === "menu") {
+      updateMenuPlayButton();
     }
   }
 
@@ -958,7 +1041,10 @@
       });
     });
     if (menuPlayBtn) {
-      menuPlayBtn.addEventListener("click", () => loadLevel(0));
+      menuPlayBtn.addEventListener("click", () => {
+        const targetIndex = clamp(state.unlockedLevel - 1, 0, LEVELS.length - 1);
+        loadLevel(targetIndex);
+      });
     }
     if (menuLevelsBtn) {
       menuLevelsBtn.addEventListener("click", () => showScreen("level-select"));
@@ -993,6 +1079,8 @@
     if (hudMenuBtn) {
       hudMenuBtn.addEventListener("click", backToMenu);
     }
+    applySavedProgress(loadProgress());
+    updateMenuPlayButton();
     selectPaint(state.selectedPaint);
     showScreen("menu");
     render();
