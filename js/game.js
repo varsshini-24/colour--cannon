@@ -94,6 +94,7 @@
     fireCooldown: 0,
     projectiles: [],
     targets: [],
+    blockers: [],
     feedbackCues: [],
     spawnTimer: 0.7,
     spawnIndex: 0,
@@ -273,6 +274,17 @@
     state.fireCooldown = 0;
     state.projectiles = [];
     state.targets = [];
+    state.blockers = (level.blockers || []).map((blocker) => ({
+      x: blocker.x,
+      y: blocker.y,
+      width: blocker.width,
+      height: blocker.height,
+      minX: blocker.minX,
+      maxX: blocker.maxX,
+      speed: blocker.speed,
+      direction: blocker.direction || 1,
+      hitFlash: 0
+    }));
     state.feedbackCues = [];
     state.spawnTimer = 0.7;
     state.spawnIndex = 0;
@@ -371,6 +383,46 @@
     return dx * dx + dy * dy <= combinedRadius * combinedRadius;
   }
 
+  function circleRectOverlap(circle, rect) {
+    const halfW = rect.width / 2;
+    const halfH = rect.height / 2;
+    const closestX = clamp(circle.x, rect.x - halfW, rect.x + halfW);
+    const closestY = clamp(circle.y, rect.y - halfH, rect.y + halfH);
+    const dx = circle.x - closestX;
+    const dy = circle.y - closestY;
+    return dx * dx + dy * dy <= circle.radius * circle.radius;
+  }
+
+  function updateBlockers(dt) {
+    for (const blocker of state.blockers) {
+      blocker.x += blocker.direction * blocker.speed * dt;
+      if (blocker.x >= blocker.maxX) {
+        blocker.x = blocker.maxX;
+        blocker.direction = -1;
+      } else if (blocker.x <= blocker.minX) {
+        blocker.x = blocker.minX;
+        blocker.direction = 1;
+      }
+      if (blocker.hitFlash > 0) {
+        blocker.hitFlash = Math.max(0, blocker.hitFlash - dt);
+      }
+    }
+  }
+
+  function handleProjectileBlockerCollisions() {
+    for (let pIndex = state.projectiles.length - 1; pIndex >= 0; pIndex -= 1) {
+      const projectile = state.projectiles[pIndex];
+      for (const blocker of state.blockers) {
+        if (circleRectOverlap(projectile, blocker)) {
+          state.projectiles.splice(pIndex, 1);
+          blocker.hitFlash = 0.2;
+          addFeedbackCue("Blocked!", projectile.x, blocker.y + blocker.height / 2 + 16, "#94a3b8");
+          break;
+        }
+      }
+    }
+  }
+
   function addFeedbackCue(text, x, y, color) {
     state.feedbackCues.push({
       text,
@@ -441,11 +493,13 @@
       return;
     }
     updateCannon(dt);
+    updateBlockers(dt);
     updateProjectiles(dt);
     updateTargets(dt);
     if (state.mode !== "playing") {
       return;
     }
+    handleProjectileBlockerCollisions();
     handleProjectileTargetCollisions();
     updateFeedbackCues(dt);
   }
@@ -571,6 +625,26 @@
     }
   }
 
+  function drawBlockers(context) {
+    for (const blocker of state.blockers) {
+      const left = blocker.x - blocker.width / 2;
+      const top = blocker.y - blocker.height / 2;
+      context.save();
+      context.fillStyle = blocker.hitFlash > 0 ? "#64748b" : "#334155";
+      context.strokeStyle = blocker.hitFlash > 0 ? "#f8fafc" : "#94a3b8";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.roundRect(left, top, blocker.width, blocker.height, 7);
+      context.fill();
+      context.stroke();
+
+      // Subtle inner stripe for visual contrast against targets
+      context.fillStyle = "rgba(148, 163, 184, 0.35)";
+      context.fillRect(left + 10, top + 5, blocker.width - 20, 4);
+      context.restore();
+    }
+  }
+
   function drawTargets(context) {
     for (const target of state.targets) {
       context.save();
@@ -632,6 +706,7 @@
     }
     drawPlayfield(ctx);
     drawTargets(ctx);
+    drawBlockers(ctx);
     drawProjectiles(ctx);
     drawCannon(ctx);
     drawFeedbackCues(ctx);
