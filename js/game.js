@@ -45,6 +45,9 @@
   const canvas = document.getElementById("game-canvas");
   const ctx = canvas ? canvas.getContext("2d") : null;
   const menuScreenEl = document.getElementById("menu-screen");
+  const levelSelectScreenEl = document.getElementById("level-select-screen");
+  const levelGridEl = document.getElementById("level-grid");
+  const levelsBackBtn = document.getElementById("levels-back-btn");
   const playScreenEl = document.getElementById("play-screen");
   const menuPlayBtn = document.getElementById("menu-play-btn");
   const menuLevelsBtn = document.getElementById("menu-levels-btn");
@@ -99,6 +102,9 @@
     lastTimestamp: 0,
     elapsed: 0,
     currentLevelIndex: 0,
+    unlockedLevel: 1,
+    clearedLevels: {},
+    bestScores: {},
     selectedPaint: "red",
     score: 0,
     lives: STARTING_LIVES,
@@ -285,6 +291,13 @@
     state.mode = isWin ? "won" : "lost";
     clearInputState();
     if (isWin) {
+      const level = getCurrentLevel();
+      state.clearedLevels[level.id] = true;
+      state.bestScores[level.id] = Math.max(state.bestScores[level.id] || 0, state.score);
+      if (level.id >= state.unlockedLevel && level.id < LEVELS.length) {
+        state.unlockedLevel = level.id + 1;
+      }
+
       const hasNext = state.currentLevelIndex < LEVELS.length - 1;
       if (!hasNext) {
         showCampaignComplete();
@@ -311,13 +324,67 @@
     return LEVELS[state.currentLevelIndex] || LEVELS[0];
   }
 
+  function getLevelStatus(levelId) {
+    if (state.clearedLevels[levelId]) {
+      return "Cleared";
+    }
+    if (levelId <= state.unlockedLevel) {
+      return "Available";
+    }
+    return "Locked";
+  }
+
+  function renderLevelSelect() {
+    if (!levelGridEl) {
+      return;
+    }
+    levelGridEl.innerHTML = "";
+    LEVELS.forEach((level, index) => {
+      const status = getLevelStatus(level.id);
+      const isLocked = status === "Locked";
+      const best = state.bestScores[level.id];
+
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "level-card";
+      card.disabled = isLocked;
+      card.dataset.levelId = String(level.id);
+
+      const timerLabel = typeof level.timeLimit === "number" ? `${level.timeLimit}s` : "No Timer";
+      const bestLabel = typeof best === "number" && best > 0 ? ` • Best: ${best}` : "";
+
+      card.innerHTML = `
+        <div class="level-card-top">
+          <span class="level-num">Level ${level.id}</span>
+          <span class="level-status level-status--${status.toLowerCase()}">${status}</span>
+        </div>
+        <h3 class="level-card-name">${level.name}</h3>
+        <p class="level-card-meta">Goal: ${level.goal} targets • ${timerLabel}${bestLabel}</p>
+      `;
+
+      if (!isLocked) {
+        card.addEventListener("click", () => {
+          loadLevel(index);
+        });
+      }
+
+      levelGridEl.appendChild(card);
+    });
+  }
+
   function showScreen(screenName) {
     state.screen = screenName;
     if (menuScreenEl) {
       menuScreenEl.classList.toggle("is-hidden", screenName !== "menu");
     }
+    if (levelSelectScreenEl) {
+      levelSelectScreenEl.classList.toggle("is-hidden", screenName !== "level-select");
+    }
     if (playScreenEl) {
       playScreenEl.classList.toggle("is-hidden", screenName !== "play");
+    }
+    if (screenName === "level-select") {
+      renderLevelSelect();
     }
   }
 
@@ -894,7 +961,10 @@
       menuPlayBtn.addEventListener("click", () => loadLevel(0));
     }
     if (menuLevelsBtn) {
-      menuLevelsBtn.addEventListener("click", () => showScreen("menu"));
+      menuLevelsBtn.addEventListener("click", () => showScreen("level-select"));
+    }
+    if (levelsBackBtn) {
+      levelsBackBtn.addEventListener("click", () => showScreen("menu"));
     }
     if (menuHowToBtn) {
       menuHowToBtn.addEventListener("click", () => showScreen("menu"));
