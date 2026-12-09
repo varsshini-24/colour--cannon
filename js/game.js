@@ -57,6 +57,7 @@
     fireCooldown: 0,
     projectiles: [],
     targets: [],
+    feedbackCues: [],
     spawnTimer: 0.6,
     spawnIndex: 0,
     cannon: {
@@ -201,11 +202,73 @@
     }
   }
 
+  function circlesOverlap(a, b) {
+    const dx = a.x - b.x;
+    const dy = a.y - b.y;
+    const combinedRadius = a.radius + b.radius;
+    return dx * dx + dy * dy <= combinedRadius * combinedRadius;
+  }
+
+  function addFeedbackCue(text, x, y, color) {
+    state.feedbackCues.push({
+      text,
+      x,
+      y,
+      color,
+      ttl: 0.65,
+      maxTtl: 0.65
+    });
+  }
+
+  function handleProjectileTargetCollisions() {
+    for (let pIndex = state.projectiles.length - 1; pIndex >= 0; pIndex -= 1) {
+      const projectile = state.projectiles[pIndex];
+      let hitHandled = false;
+
+      for (let tIndex = state.targets.length - 1; tIndex >= 0; tIndex -= 1) {
+        const target = state.targets[tIndex];
+        if (!circlesOverlap(projectile, target)) {
+          continue;
+        }
+
+        // A shot can hit only one object.
+        state.projectiles.splice(pIndex, 1);
+        hitHandled = true;
+
+        if (projectile.paintKey === target.paintKey) {
+          state.targets.splice(tIndex, 1);
+          addFeedbackCue("Match!", target.x, target.y, PAINTS[target.paintKey].fill);
+        } else {
+          target.wrongHitFlash = 0.28;
+          addFeedbackCue("Wrong Color!", target.x, target.y - 10, "#fca5a5");
+        }
+        break;
+      }
+
+      if (hitHandled) {
+        continue;
+      }
+    }
+  }
+
+  function updateFeedbackCues(dt) {
+    for (let i = state.feedbackCues.length - 1; i >= 0; i -= 1) {
+      const cue = state.feedbackCues[i];
+      cue.y -= 26 * dt;
+      cue.ttl -= dt;
+      if (cue.ttl <= 0) {
+        state.feedbackCues.splice(i, 1);
+      }
+    }
+  }
+
   function update(dt) {
     state.elapsed += dt;
     updateCannon(dt);
     updateProjectiles(dt);
     updateTargets(dt);
+    handleProjectileTargetCollisions();
+    updateFeedbackCues(dt);
   }
 
   function drawPlayfield(context) {
@@ -332,13 +395,28 @@
   function drawTargets(context) {
     for (const target of state.targets) {
       context.save();
-      context.fillStyle = "rgba(15, 23, 42, 0.78)";
+      context.fillStyle = target.wrongHitFlash > 0
+        ? "rgba(248, 113, 113, 0.45)"
+        : "rgba(15, 23, 42, 0.78)";
       context.beginPath();
       context.arc(target.x, target.y, target.radius + 5, 0, Math.PI * 2);
       context.fill();
       context.restore();
 
       drawPaintSymbol(context, target.paintKey, target.x, target.y, target.radius);
+    }
+  }
+
+  function drawFeedbackCues(context) {
+    for (const cue of state.feedbackCues) {
+      const alpha = clamp(cue.ttl / cue.maxTtl, 0, 1);
+      context.save();
+      context.globalAlpha = alpha;
+      context.fillStyle = cue.color;
+      context.font = "bold 15px system-ui, sans-serif";
+      context.textAlign = "center";
+      context.fillText(cue.text, cue.x, cue.y);
+      context.restore();
     }
   }
 
@@ -350,6 +428,7 @@
     drawTargets(ctx);
     drawProjectiles(ctx);
     drawCannon(ctx);
+    drawFeedbackCues(ctx);
   }
 
   function tick(timestamp) {
