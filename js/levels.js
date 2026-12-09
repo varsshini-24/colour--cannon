@@ -101,6 +101,41 @@
       ],
       blockers: [],
       tutorialHints: []
+    },
+    {
+      id: 6,
+      name: "Gate Timing",
+      description: "Two sliding gates move in opposite directions, opening clean lanes for your shots.",
+      goal: 16,
+      timeLimit: 80,
+      spawnMode: "single",
+      spawnInterval: 1.85,
+      targetSpeed: 58,
+      lanes: [0, 4, 2, 1, 3, 2],
+      colorPattern: ["blue", "red", "yellow", "red", "yellow", "blue", "yellow", "blue", "red"],
+      blockers: [
+        {
+          x: 200,
+          y: 230,
+          width: 150,
+          height: 18,
+          minX: 150,
+          maxX: 650,
+          speed: 145,
+          direction: 1
+        },
+        {
+          x: 600,
+          y: 318,
+          width: 150,
+          height: 18,
+          minX: 150,
+          maxX: 650,
+          speed: 145,
+          direction: -1
+        }
+      ],
+      tutorialHints: []
     }
   ];
 
