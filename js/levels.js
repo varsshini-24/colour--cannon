@@ -136,6 +136,28 @@
         }
       ],
       tutorialHints: []
+    },
+    {
+      id: 7,
+      name: "Paint Rush",
+      description: "Quicker mixed-color waves keep your fingers moving between all three paints.",
+      goal: 18,
+      timeLimit: 85,
+      spawnMode: "waves",
+      targetSpeed: 62,
+      lanes: [0, 3, 1, 4, 2, 0, 4, 2],
+      colorPattern: [
+        "red", "blue", "yellow", "blue", "red", "yellow",
+        "yellow", "red", "blue", "red", "yellow", "blue"
+      ],
+      waves: [
+        { bursts: 5, interval: 1.25, speed: 60, mode: "single", breakAfter: 2.6 },
+        { bursts: 6, interval: 1.15, speed: 63, mode: "single", breakAfter: 2.5 },
+        { bursts: 6, interval: 1.1, speed: 65, mode: "single", breakAfter: 2.4 },
+        { bursts: 6, interval: 1.1, speed: 66, mode: "single", breakAfter: 2.3 }
+      ],
+      blockers: [],
+      tutorialHints: []
     }
   ];
 
