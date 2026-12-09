@@ -16,10 +16,19 @@
     </header>
 
     <main id="game-root" class="game-root">
-      <section class="shell-placeholder" aria-label="Game viewport">
-        <p class="shell-status">Color Cannon game shell ready.</p>
+      <section id="play-screen" class="play-screen" aria-label="Color Cannon playfield">
+        <div class="playfield-wrap">
+          <canvas
+            id="game-canvas"
+            width="800"
+            height="540"
+            aria-label="Color Cannon game canvas"
+          ></canvas>
+        </div>
       </section>
     </main>
   </div>
+
+  <script src="js/game.js"></script>
 </body>
 </html>
