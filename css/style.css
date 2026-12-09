@@ -518,6 +518,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   padding: 9px 14px;
   border-radius: var(--radius-sm);
   border: 2px solid var(--border-subtle);
@@ -527,6 +528,7 @@ body {
   font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .paint-btn.is-selected {
@@ -550,6 +552,56 @@ body {
 
 .paint-swatch--yellow {
   color: var(--paint-yellow);
+}
+
+.touch-controls {
+  width: 100%;
+  max-width: 800px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.touch-move-group {
+  display: flex;
+  gap: 10px;
+  flex: 1 1 auto;
+}
+
+.touch-btn {
+  min-height: 52px;
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border-subtle);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.touch-btn--move {
+  flex: 1 1 0;
+  max-width: 160px;
+}
+
+.touch-btn--fire {
+  min-width: 132px;
+  background: var(--accent-green);
+  color: #052e16;
+  border-color: transparent;
+}
+
+.touch-btn.is-active,
+.touch-btn:active {
+  transform: scale(0.97);
+  filter: brightness(1.1);
 }
 
 @media (max-width: 820px) {

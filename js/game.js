@@ -84,6 +84,9 @@
   const hudPauseBtn = document.getElementById("hud-pause-btn");
   const hudRestartBtn = document.getElementById("hud-restart-btn");
   const hudMenuBtn = document.getElementById("hud-menu-btn");
+  const touchLeftBtn = document.getElementById("touch-left-btn");
+  const touchRightBtn = document.getElementById("touch-right-btn");
+  const touchFireBtn = document.getElementById("touch-fire-btn");
 
   const input = {
     left: false,
@@ -286,6 +289,36 @@
     input.left = false;
     input.right = false;
     input.fire = false;
+    [touchLeftBtn, touchRightBtn, touchFireBtn].forEach((btn) => {
+      if (btn) {
+        btn.classList.remove("is-active");
+      }
+    });
+  }
+
+  function bindHoldButton(button, inputKey, onPress) {
+    if (!button) {
+      return;
+    }
+    const startHold = (event) => {
+      event.preventDefault();
+      if (state.mode !== "playing") {
+        return;
+      }
+      input[inputKey] = true;
+      button.classList.add("is-active");
+      if (onPress) {
+        onPress();
+      }
+    };
+    const endHold = () => {
+      input[inputKey] = false;
+      button.classList.remove("is-active");
+    };
+    button.addEventListener("pointerdown", startHold);
+    button.addEventListener("pointerup", endHold);
+    button.addEventListener("pointercancel", endHold);
+    button.addEventListener("pointerleave", endHold);
   }
 
   function pauseGame() {
@@ -1310,6 +1343,9 @@
     if (hudMenuBtn) {
       hudMenuBtn.addEventListener("click", backToMenu);
     }
+    bindHoldButton(touchLeftBtn, "left");
+    bindHoldButton(touchRightBtn, "right");
+    bindHoldButton(touchFireBtn, "fire", tryFire);
     applySavedProgress(loadProgress());
     updateMenuPlayButton();
     selectPaint(state.selectedPaint);
