@@ -17,6 +17,21 @@
 
     <main id="game-root" class="game-root">
       <section id="play-screen" class="play-screen" aria-label="Color Cannon playfield">
+        <div class="hud-bar" aria-label="Game status">
+          <div class="hud-item">
+            <span class="hud-label">Score</span>
+            <strong id="hud-score" class="hud-value">0</strong>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Targets</span>
+            <strong id="hud-progress" class="hud-value">0 / 8</strong>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Lives</span>
+            <strong id="hud-lives" class="hud-value">3</strong>
+          </div>
+        </div>
+
         <div class="playfield-wrap">
           <canvas
             id="game-canvas"

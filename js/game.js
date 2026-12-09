@@ -9,6 +9,9 @@
   const PROJECTILE_SPEED = 580;
   const PROJECTILE_RADIUS = 10;
   const TARGET_RADIUS = 22;
+  const POINTS_PER_MATCH = 100;
+  const STARTING_LIVES = 3;
+  const DEFAULT_GOAL = 8;
   const LANES = [120, 260, 400, 540, 680];
   const PAINT_KEYS = ["red", "blue", "yellow"];
 
@@ -42,6 +45,9 @@
   const canvas = document.getElementById("game-canvas");
   const ctx = canvas ? canvas.getContext("2d") : null;
   const paintButtons = Array.from(document.querySelectorAll(".paint-btn"));
+  const hudScoreEl = document.getElementById("hud-score");
+  const hudProgressEl = document.getElementById("hud-progress");
+  const hudLivesEl = document.getElementById("hud-lives");
 
   const input = {
     left: false,
@@ -54,6 +60,10 @@
     lastTimestamp: 0,
     elapsed: 0,
     selectedPaint: "red",
+    score: 0,
+    lives: STARTING_LIVES,
+    cleared: 0,
+    goal: DEFAULT_GOAL,
     fireCooldown: 0,
     projectiles: [],
     targets: [],
@@ -180,6 +190,18 @@
     });
   }
 
+  function updateHud() {
+    if (hudScoreEl) {
+      hudScoreEl.textContent = String(state.score);
+    }
+    if (hudProgressEl) {
+      hudProgressEl.textContent = `${state.cleared} / ${state.goal}`;
+    }
+    if (hudLivesEl) {
+      hudLivesEl.textContent = String(state.lives);
+    }
+  }
+
   function updateTargets(dt) {
     state.spawnTimer -= dt;
     if (state.spawnTimer <= 0) {
@@ -196,8 +218,11 @@
       if (target.wrongHitFlash > 0) {
         target.wrongHitFlash = Math.max(0, target.wrongHitFlash - dt);
       }
-      if (target.y - target.radius > CANVAS_HEIGHT) {
+      if (target.y + target.radius >= DANGER_LINE_Y) {
         state.targets.splice(i, 1);
+        state.lives = Math.max(0, state.lives - 1);
+        addFeedbackCue("-1 Life", target.x, DANGER_LINE_Y - 14, "#f87171");
+        updateHud();
       }
     }
   }
@@ -237,7 +262,10 @@
 
         if (projectile.paintKey === target.paintKey) {
           state.targets.splice(tIndex, 1);
-          addFeedbackCue("Match!", target.x, target.y, PAINTS[target.paintKey].fill);
+          state.score += POINTS_PER_MATCH;
+          state.cleared += 1;
+          addFeedbackCue(`+${POINTS_PER_MATCH}`, target.x, target.y, PAINTS[target.paintKey].fill);
+          updateHud();
         } else {
           target.wrongHitFlash = 0.28;
           addFeedbackCue("Wrong Color!", target.x, target.y - 10, "#fca5a5");
@@ -455,6 +483,7 @@
       });
     });
     selectPaint(state.selectedPaint);
+    updateHud();
     render();
     window.requestAnimationFrame(tick);
   }
