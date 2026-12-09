@@ -98,6 +98,11 @@
     feedbackCues: [],
     spawnTimer: 0.7,
     spawnIndex: 0,
+    waveIndex: 0,
+    waveSpawnedInBurst: 0,
+    waveBreakTimer: 0,
+    waveCueTimer: 0,
+    waveCueText: "Wave incoming",
     cannon: {
       x: CANVAS_WIDTH / 2,
       y: CANVAS_HEIGHT - 44,
@@ -288,6 +293,11 @@
     state.feedbackCues = [];
     state.spawnTimer = 0.7;
     state.spawnIndex = 0;
+    state.waveIndex = 0;
+    state.waveSpawnedInBurst = 0;
+    state.waveBreakTimer = 0;
+    state.waveCueTimer = Array.isArray(level.waves) && level.waves.length > 0 ? 1.5 : 0;
+    state.waveCueText = "Wave incoming";
     state.cannon.x = CANVAS_WIDTH / 2;
     clearInputState();
     hideOverlay();
@@ -344,31 +354,75 @@
     }
   }
 
-  function updateTargets(dt) {
-    const level = getCurrentLevel();
+  function spawnFromConfig(level, speedOverride, modeOverride) {
+    const lanes = level.lanes && level.lanes.length ? level.lanes : [0, 1, 2, 3, 4];
+    const colors = level.colorPattern && level.colorPattern.length ? level.colorPattern : PAINT_KEYS;
+    const speed = speedOverride || level.targetSpeed || 52;
+    const mode = modeOverride || level.spawnMode;
+
+    if (mode === "staggered_pair") {
+      const pairLanes = level.lanePairs && level.lanePairs.length
+        ? level.lanePairs[state.spawnIndex % level.lanePairs.length]
+        : [lanes[state.spawnIndex % lanes.length], lanes[(state.spawnIndex + 2) % lanes.length]];
+      const firstColor = colors[(state.spawnIndex * 2) % colors.length];
+      const secondColor = colors[(state.spawnIndex * 2 + 1) % colors.length];
+      const staggerY = level.pairStaggerY || 56;
+      spawnTarget(pairLanes[0], firstColor, speed, 0);
+      spawnTarget(pairLanes[1], secondColor, speed, staggerY);
+    } else {
+      const lane = lanes[state.spawnIndex % lanes.length];
+      const paintKey = colors[state.spawnIndex % colors.length];
+      spawnTarget(lane, paintKey, speed, 0);
+    }
+    state.spawnIndex += 1;
+  }
+
+  function updateWaveSpawner(level, dt) {
+    if (state.waveCueTimer > 0) {
+      state.waveCueTimer = Math.max(0, state.waveCueTimer - dt);
+    }
+
+    if (state.waveBreakTimer > 0) {
+      state.waveBreakTimer -= dt;
+      if (state.waveBreakTimer <= 1.4 && state.waveBreakTimer > 0 && state.waveCueTimer <= 0) {
+        state.waveCueText = "Wave incoming";
+        state.waveCueTimer = 1.4;
+      }
+      if (state.waveBreakTimer <= 0) {
+        state.waveBreakTimer = 0;
+        state.spawnTimer = 0.1;
+      }
+      return;
+    }
+
+    const waves = level.waves;
+    const currentWave = waves[Math.min(state.waveIndex, waves.length - 1)];
+
     state.spawnTimer -= dt;
     if (state.spawnTimer <= 0) {
-      const lanes = level.lanes && level.lanes.length ? level.lanes : [0, 1, 2, 3, 4];
-      const colors = level.colorPattern && level.colorPattern.length ? level.colorPattern : PAINT_KEYS;
-      const speed = level.targetSpeed || 52;
+      spawnFromConfig(level, currentWave.speed || level.targetSpeed, currentWave.mode || "single");
+      state.waveSpawnedInBurst += 1;
 
-      if (level.spawnMode === "staggered_pair") {
-        const pairLanes = level.lanePairs && level.lanePairs.length
-          ? level.lanePairs[state.spawnIndex % level.lanePairs.length]
-          : [lanes[state.spawnIndex % lanes.length], lanes[(state.spawnIndex + 2) % lanes.length]];
-        const firstColor = colors[(state.spawnIndex * 2) % colors.length];
-        const secondColor = colors[(state.spawnIndex * 2 + 1) % colors.length];
-        const staggerY = level.pairStaggerY || 56;
-        spawnTarget(pairLanes[0], firstColor, speed, 0);
-        spawnTarget(pairLanes[1], secondColor, speed, staggerY);
+      if (state.waveSpawnedInBurst >= currentWave.bursts) {
+        state.waveSpawnedInBurst = 0;
+        state.waveIndex = Math.min(state.waveIndex + 1, waves.length - 1);
+        state.waveBreakTimer = currentWave.breakAfter || 2.8;
       } else {
-        const lane = lanes[state.spawnIndex % lanes.length];
-        const paintKey = colors[state.spawnIndex % colors.length];
-        spawnTarget(lane, paintKey, speed, 0);
+        state.spawnTimer = currentWave.interval || 1.25;
       }
+    }
+  }
 
-      state.spawnIndex += 1;
-      state.spawnTimer = level.spawnInterval || 2.0;
+  function updateTargets(dt) {
+    const level = getCurrentLevel();
+    if (Array.isArray(level.waves) && level.waves.length > 0) {
+      updateWaveSpawner(level, dt);
+    } else {
+      state.spawnTimer -= dt;
+      if (state.spawnTimer <= 0) {
+        spawnFromConfig(level);
+        state.spawnTimer = level.spawnInterval || 2.0;
+      }
     }
 
     for (let i = state.targets.length - 1; i >= 0; i -= 1) {
@@ -714,6 +768,27 @@
     context.restore();
   }
 
+  function drawWaveCue(context) {
+    if (state.waveCueTimer <= 0 || state.mode !== "playing") {
+      return;
+    }
+    context.save();
+    context.fillStyle = "rgba(15, 23, 42, 0.88)";
+    context.strokeStyle = "rgba(250, 204, 21, 0.7)";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.roundRect(CANVAS_WIDTH / 2 - 110, 14, 220, 32, 16);
+    context.fill();
+    context.stroke();
+
+    context.fillStyle = "#fef08a";
+    context.font = "700 14px system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(state.waveCueText, CANVAS_WIDTH / 2, 30);
+    context.restore();
+  }
+
   function render() {
     if (!ctx) {
       return;
@@ -725,6 +800,7 @@
     drawCannon(ctx);
     drawFeedbackCues(ctx);
     drawTutorialCue(ctx);
+    drawWaveCue(ctx);
   }
 
   function tick(timestamp) {
