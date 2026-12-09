@@ -53,7 +53,22 @@
               <h2 id="overlay-title" class="overlay-title">Level Cleared!</h2>
               <p id="overlay-message" class="overlay-message">Great aim!</p>
               <div class="overlay-actions">
-                <button id="overlay-retry-btn" type="button" class="btn btn-primary">Retry</button>
+                <button id="overlay-next-btn" type="button" class="btn btn-primary is-hidden">Next Level</button>
+                <button id="overlay-retry-btn" type="button" class="btn btn-secondary">Retry</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="campaign-overlay" class="stage-overlay is-hidden" role="dialog" aria-modal="false" aria-labelledby="campaign-title">
+            <div class="overlay-card overlay-card--wide">
+              <p class="campaign-badge">All 8 Levels Cleared</p>
+              <h2 id="campaign-title" class="overlay-title">Campaign Complete!</h2>
+              <p id="campaign-message" class="overlay-message">
+                You mastered every Color Cannon challenge!
+              </p>
+              <div class="overlay-actions">
+                <button id="campaign-replay-btn" type="button" class="btn btn-primary">Play Level 1</button>
+                <button id="campaign-retry-btn" type="button" class="btn btn-secondary">Replay Final Splash</button>
               </div>
             </div>
           </div>

@@ -53,7 +53,12 @@
   const stageOverlayEl = document.getElementById("stage-overlay");
   const overlayTitleEl = document.getElementById("overlay-title");
   const overlayMessageEl = document.getElementById("overlay-message");
+  const overlayNextBtn = document.getElementById("overlay-next-btn");
   const overlayRetryBtn = document.getElementById("overlay-retry-btn");
+  const campaignOverlayEl = document.getElementById("campaign-overlay");
+  const campaignMessageEl = document.getElementById("campaign-message");
+  const campaignReplayBtn = document.getElementById("campaign-replay-btn");
+  const campaignRetryBtn = document.getElementById("campaign-retry-btn");
   const hudRestartBtn = document.getElementById("hud-restart-btn");
 
   const input = {
@@ -229,7 +234,7 @@
     input.fire = false;
   }
 
-  function showOverlay(title, message, retryLabel) {
+  function showOverlay(title, message, retryLabel, showNext) {
     if (!stageOverlayEl) {
       return;
     }
@@ -242,12 +247,28 @@
     if (overlayRetryBtn && retryLabel) {
       overlayRetryBtn.textContent = retryLabel;
     }
+    if (overlayNextBtn) {
+      overlayNextBtn.classList.toggle("is-hidden", !showNext);
+    }
     stageOverlayEl.classList.remove("is-hidden");
+  }
+
+  function showCampaignComplete() {
+    if (!campaignOverlayEl) {
+      return;
+    }
+    if (campaignMessageEl) {
+      campaignMessageEl.textContent = `You cleared Final Splash with ${state.score} points and completed all 8 levels!`;
+    }
+    campaignOverlayEl.classList.remove("is-hidden");
   }
 
   function hideOverlay() {
     if (stageOverlayEl) {
       stageOverlayEl.classList.add("is-hidden");
+    }
+    if (campaignOverlayEl) {
+      campaignOverlayEl.classList.add("is-hidden");
     }
   }
 
@@ -255,9 +276,25 @@
     state.mode = isWin ? "won" : "lost";
     clearInputState();
     if (isWin) {
-      showOverlay("Level Cleared!", `Score: ${state.score} • Targets: ${state.cleared}/${state.goal}`, "Play Again");
+      const hasNext = state.currentLevelIndex < LEVELS.length - 1;
+      if (!hasNext) {
+        showCampaignComplete();
+        return;
+      }
+      showOverlay(
+        "Level Cleared!",
+        `Score: ${state.score} • Targets: ${state.cleared}/${state.goal}`,
+        "Replay Level",
+        true
+      );
     } else {
-      showOverlay("Level Failed", reason || "Out of lives! Try again.", "Retry");
+      showOverlay("Level Failed", reason || "Out of lives! Try again.", "Retry", false);
+    }
+  }
+
+  function goToNextLevel() {
+    if (state.currentLevelIndex < LEVELS.length - 1) {
+      loadLevel(state.currentLevelIndex + 1);
     }
   }
 
@@ -826,8 +863,17 @@
         selectPaint(button.dataset.paint);
       });
     });
+    if (overlayNextBtn) {
+      overlayNextBtn.addEventListener("click", goToNextLevel);
+    }
     if (overlayRetryBtn) {
       overlayRetryBtn.addEventListener("click", restartAttempt);
+    }
+    if (campaignReplayBtn) {
+      campaignReplayBtn.addEventListener("click", () => loadLevel(0));
+    }
+    if (campaignRetryBtn) {
+      campaignRetryBtn.addEventListener("click", restartAttempt);
     }
     if (hudRestartBtn) {
       hudRestartBtn.addEventListener("click", restartAttempt);
